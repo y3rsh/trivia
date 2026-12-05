@@ -329,3 +329,39 @@ it('connects remote MCP clients with room-scoped host controls and shared retry 
     await spectator.close()
   }
 })
+
+it('discovers the site MCP and creates and hosts a room without reconnecting', async () => {
+  const catalog = await fetch(url + '/.well-known/ai-catalog.json')
+  expect(catalog.headers.get('content-type')).toContain('application/ai-catalog+json')
+  const card = await fetch(url + '/api/mcp/server-card')
+  expect(await card.json()).toMatchObject({ remotes: [{ url: url + '/api/mcp' }] })
+  const client = new Client({ name: 'site-agent-test', version: '1' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(url + '/api/mcp')))
+  const call = (name: string, args: Record<string, unknown>) =>
+    client.callTool({ name, arguments: args })
+  try {
+    expect((await call('create_game', { password: 'wrong' })).isError).toBe(true)
+    const created = await call('create_game', { password: testPassword })
+    expect(created.isError).toBe(false)
+    const { roomCode, hostKey } = JSON.parse((created.content as { text: string }[])[0].text) as {
+      roomCode: string
+      hostKey: string
+    }
+    const args = {
+      roomCode,
+      requestId: crypto.randomUUID(),
+      command: { type: 'screen', screen: 'scores' },
+    }
+    expect((await call('send_host_command', { ...args, hostKey: '0'.repeat(48) })).isError).toBe(
+      true,
+    )
+    expect((await call('send_host_command', { ...args, hostKey })).isError).toBe(false)
+    const state = await call('get_game_state', { roomCode: roomCode.toLowerCase() })
+    const publicState = JSON.parse((state.content as { text: string }[])[0].text) as Snapshot
+    expect(publicState.screen).toBe('scores')
+    expect(publicState.ledger).toBeUndefined()
+    expect((await call('get_host_guide', { roomCode })).isError).toBe(false)
+  } finally {
+    await client.close()
+  }
+})

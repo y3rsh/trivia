@@ -769,13 +769,11 @@ function Console({ code, token }: { code: string; token: string }) {
                   <h2>Game access</h2>
                   <h3>Connect an AI agent</h3>
                   <p className="muted">
-                    Add this URL as a Streamable HTTP MCP server in your agent. For host controls,
-                    set the room’s host key as its private bearer token. The URL alone gives
-                    spectator access. Once connected, ask your agent to read the host guide and run
-                    the game.
+                    Add this MCP URL once. Give your agent room code <strong>{code}</strong> for
+                    scores, or share the private host key to let it run this game.
                   </p>
                   <CopyButton
-                    value={new URL('/api/games/' + code + '/mcp', location.origin).href}
+                    value={new URL('/api/mcp', location.origin).href}
                     text="Copy MCP URL"
                   />
                   <a className="text-link" href="/connect-ai" target="_blank" rel="noreferrer">

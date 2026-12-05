@@ -1,0 +1,10 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:easytrivia.us:mcp:easytrivia",
+      "type": "application/mcp-server-card+json",
+      "url": "https://easytrivia.us/api/mcp/server-card"
+    }
+  ]
+}

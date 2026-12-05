@@ -1,9 +1,8 @@
 import { Header, CopyButton } from './common'
 
-const starter =
-  'Read the current EasyTrivia game state and report the phase and scores. If you have host access, read the host guide and suggest what comes next.'
+const starter = 'Ask for my EasyTrivia room code, then tell me the phase and scores.'
 const hostPrompt =
-  'Host this EasyTrivia game. Wait for two approved teams and my cue to start. Guide players through each round, report scores, and ask me to relay spoken or whiteboard answers.'
+  'Help me create or host an EasyTrivia game. Ask for the room code or the site password as needed. Wait for two approved teams and my cue to start. Guide players through each round, report scores, and ask me to relay spoken or whiteboard answers.'
 
 export function ConnectAi() {
   return (
@@ -19,34 +18,21 @@ export function ConnectAi() {
           Ask an agent about your live EasyTrivia game, get help hosting, or let it run the show.
         </p>
         <section className="panel form-stack">
-          <h2>Connect to a room</h2>
-          <ol>
-            <li>
-              Open an existing room or <a href="/host">create a game</a>.
-            </li>
-            <li>
-              In the host console, open <strong>Show controls → Game access</strong> and choose{' '}
-              <strong>Copy MCP URL</strong>.
-            </li>
-            <li>
-              Add that URL to your agent as a <strong>Streamable HTTP MCP server</strong>. Use a
-              client that supports remote MCP servers.
-            </li>
-            <li>
-              For host controls, choose <strong>Show host key</strong> and save the key in your
-              client’s private bearer-token setting. The site password is used to create rooms.
-            </li>
-          </ol>
-          <code>https://easytrivia.us/api/games/ROOM_CODE/mcp</code>
+          <h2>Connect once</h2>
           <p>
-            Keep the host key in your client’s private settings. Share the room URL for read-only
-            access to the public game state.
+            Add this URL as a <strong>Streamable HTTP MCP server</strong> in your agent’s settings.
+          </p>
+          <code>{new URL('/api/mcp', location.origin).href}</code>
+          <CopyButton value={new URL('/api/mcp', location.origin).href} text="Copy MCP URL" />
+          <p>
+            Then ask your agent to open a game or create one. It can ask for the five-character room
+            code or the site password as needed.
           </p>
         </section>
         <section className="panel form-stack">
           <h2>Ask about the game</h2>
           <p>
-            With the room URL, an agent can report public scores, standings, and the current phase.
+            With the room code, an agent can report public scores, standings, and the current phase.
             With the host key, it can also explain the rules for the current round, check
             submissions, and suggest what to do next.
           </p>
@@ -55,6 +41,12 @@ export function ConnectAi() {
         </section>
         <section className="panel form-stack">
           <h2>Let your agent host</h2>
+          <p>
+            When your agent creates a game, it receives the host key and can start hosting. To take
+            over an existing game, give a trusted agent the room’s private host key from{' '}
+            <strong>Show controls → Game access</strong>. Use private inputs when your client
+            provides them.
+          </p>
           <p>
             A host agent can approve teams, reveal questions, open responses, manage the timer,
             judge answers, adjust scores, and announce the standings. Relay spoken answers and

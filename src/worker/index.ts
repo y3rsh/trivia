@@ -13,7 +13,7 @@ import {
 import { project, type ServerMessage } from '../engine/view'
 import { packs, packSummaries } from '../packs'
 
-import { serveRoomMcp } from './mcp'
+import { serveRoomMcp, serveSiteMcp } from './mcp'
 
 interface Env {
   GAMES: DurableObjectNamespace<GameRoom>
@@ -95,6 +95,28 @@ function randomCode() {
   return Array.from(crypto.getRandomValues(new Uint8Array(5)), (value) => chars[value & 31]).join(
     '',
   )
+}
+
+async function createGame(
+  env: Env,
+  body: z.infer<typeof createSchema>,
+  client: string,
+): Promise<{ code: string; token: string } | { error: string; status: number }> {
+  const rate = env.GAMES.getByName('admission:' + (await digest(client)).slice(0, 2))
+  if (!(await rate.allow(await digest(client), 30, 60000)))
+    return { error: 'Too many attempts. Try again in a minute.', status: 429 }
+  if (!env.HOST_PASSWORD || !(await passwordMatches(body.password, env.HOST_PASSWORD)))
+    return { error: 'Host password is incorrect or hosting is not configured', status: 403 }
+  const pack = body.pack ?? packs.find((item) => item.id === body.packId)
+  if (!pack) return { error: 'Choose a valid question pack', status: 400 }
+  const token = newSecret()
+  const hash = await digest(token)
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const code = randomCode()
+    if (await env.GAMES.getByName(code).initialize(code, body.title, body.theme, pack, hash))
+      return { code, token }
+  }
+  return { error: 'Could not allocate a room. Try again.', status: 503 }
 }
 
 export class GameRoom extends DurableObject<Env> {
@@ -217,6 +239,42 @@ export class GameRoom extends DurableObject<Env> {
     this.broadcast(game)
   }
 
+  private mcpSnapshot(role: Role) {
+    const current = this.game!
+    const previous = current.timer.deadline
+    if (expireTimer(current, Date.now())) {
+      this.changed(current, 'timer expired')
+      this.schedule(current, previous)
+      this.broadcast(current)
+    }
+    const connected = new Set<string>()
+    for (const socket of this.ctx.getWebSockets()) {
+      const data = this.attachment(socket)
+      const teamId = data?.role?.type === 'team' ? data.role.teamId : null
+      if (
+        socket.readyState === WebSocket.OPEN &&
+        teamId &&
+        current.teams.some((team) => team.id === teamId && team.credential === data?.hash)
+      )
+        connected.add(teamId)
+    }
+    return project(current, role, connected, Date.now())
+  }
+
+  async mcpAccess(client: string, hostKey?: string, action?: { id: string; command: Command }) {
+    const hash = hostKey ? await digest(hostKey) : undefined
+    const game = this.game
+    if (!game) return { error: 'Game not found. Check the room code.' }
+    if ((hostKey || action) && hash !== game.host)
+      return { error: 'Use the private host key for this room.' }
+    if (!this.allow('mcp:' + client, 120, 60000)) return { error: 'Too many requests' }
+    if (action)
+      return {
+        receipt: this.runCommand(game, { type: 'host' }, action.id, action.command, Date.now()),
+      }
+    return { state: this.mcpSnapshot(hash === game.host ? { type: 'host' } : { type: 'display' }) }
+  }
+
   override async fetch(request: Request) {
     const path = new URL(request.url).pathname.split('/').at(-1)
     if (!this.game) return failure('Game not found. Check the code and try again.', 404)
@@ -232,25 +290,7 @@ export class GameRoom extends DurableObject<Env> {
       return serveRoomMcp(
         request,
         () => {
-          const current = this.game!
-          const previous = current.timer.deadline
-          if (expireTimer(current, Date.now())) {
-            this.changed(current, 'timer expired')
-            this.schedule(current, previous)
-            this.broadcast(current)
-          }
-          const connected = new Set<string>()
-          for (const socket of this.ctx.getWebSockets()) {
-            const data = this.attachment(socket)
-            const teamId = data?.role?.type === 'team' ? data.role.teamId : null
-            if (
-              socket.readyState === WebSocket.OPEN &&
-              teamId &&
-              current.teams.some((team) => team.id === teamId && team.credential === data?.hash)
-            )
-              connected.add(teamId)
-          }
-          return project(current, role, connected, Date.now())
+          return this.mcpSnapshot(role)
         },
         role.type === 'host'
           ? (id, command) => this.runCommand(this.game!, role, id, command, Date.now())
@@ -473,8 +513,37 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url)
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
+    if (url.pathname === '/api/mcp/server-card' && request.method === 'GET')
+      return Response.json(
+        {
+          $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+          name: 'us.easytrivia/mcp',
+          title: 'EasyTrivia',
+          version: '1.0.0',
+          description: 'Create, host, and follow live EasyTrivia games.',
+          websiteUrl: new URL('/connect-ai', url.origin).href,
+          remotes: [{ type: 'streamable-http', url: new URL('/api/mcp', url.origin).href }],
+        },
+        {
+          headers: {
+            'Content-Type': 'application/mcp-server-card+json',
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'public, max-age=3600',
+          },
+        },
+      )
     const origin = request.headers.get('Origin')
     if (origin && origin !== url.origin) return failure('Cross-origin access is unavailable', 403)
+    if (url.pathname === '/api/mcp') {
+      const client = clientKey(request)
+      const bucket = (await digest(client)).slice(0, 3)
+      return serveSiteMcp(
+        request,
+        packSummaries,
+        (body) => createGame(env, body, client),
+        (code, key, action) => env.GAMES.getByName(code).mcpAccess(bucket, key, action),
+      )
+    }
     if (url.pathname === '/api/join-address' && request.method === 'GET') {
       if (['localhost', '127.0.0.1', '0.0.0.0', '[::1]'].includes(url.hostname)) {
         if (!env.TRIVIA_LAN_IP) return json({ origin: null })
@@ -488,23 +557,8 @@ export default {
     if (url.pathname === '/api/games' && request.method === 'POST') {
       try {
         const body = createSchema.parse(await readJson(request, 400000))
-        const rate = env.GAMES.getByName(
-          'admission:' + (await digest(clientKey(request))).slice(0, 2),
-        )
-        if (!(await rate.allow(await digest(clientKey(request)), 30, 60000)))
-          return failure('Too many attempts. Try again in a minute.', 429)
-        if (!env.HOST_PASSWORD || !(await passwordMatches(body.password, env.HOST_PASSWORD)))
-          return failure('Host password is incorrect or hosting is not configured', 403)
-        const pack = body.pack ?? packs.find((item) => item.id === body.packId)
-        if (!pack) return failure('Choose a valid question pack')
-        const token = newSecret()
-        const hash = await digest(token)
-        for (let attempt = 0; attempt < 6; attempt += 1) {
-          const code = randomCode()
-          if (await env.GAMES.getByName(code).initialize(code, body.title, body.theme, pack, hash))
-            return json({ code, token }, 201)
-        }
-        return failure('Could not allocate a room. Try again.', 503)
+        const result = await createGame(env, body, clientKey(request))
+        return 'error' in result ? failure(result.error, result.status) : json(result, 201)
       } catch (error) {
         return failure(
           error instanceof z.ZodError ? error.issues[0].message : 'Invalid game configuration',

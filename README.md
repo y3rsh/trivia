@@ -54,7 +54,11 @@ For a music round, use `media: { "kind": "audio", "url": "/media/your-clip.mp3" 
 
 Open the [Connect your AI guide](https://easytrivia.us/connect-ai) or share the [plain-text discovery index](https://easytrivia.us/llms.txt) with your agent.
 
-Hosts can connect an agent directly to a live game over **Streamable HTTP**. Create a room, then open **Show controls → Game access → Copy MCP URL**. The URL has the form `https://easytrivia.us/api/games/ROOM_CODE/mcp`. Paste it into a remote MCP client. For public standings and the current question, the URL alone is sufficient. To let a trusted agent run the game, choose **Show host key** and set that room key as the client's private bearer token (the `Authorization: Bearer <room key>` header). Keep the key out of URLs and prompts.
+Add `https://easytrivia.us/api/mcp` once as a Streamable HTTP MCP server. For Codex, run `codex mcp add easytrivia --url https://easytrivia.us/api/mcp`. Ask the agent to look up a game or create one. It can ask for the room code for lookup, the site password for creation, or the private room host key for taking over an existing game. An agent that creates a room receives the key and can host immediately. Use private credential inputs when supported. Clients that implement Server Card discovery can look up EasyTrivia through [its AI Catalog](https://easytrivia.us/.well-known/ai-catalog.json).
+
+### Room-specific and local connections
+
+Hosts can connect an agent directly to a live game over **Streamable HTTP**. For a connection dedicated to a single room, use `https://easytrivia.us/api/games/ROOM_CODE/mcp`. Paste it into a remote MCP client. For public standings and the current question, the URL alone is sufficient. To let a trusted agent run the game, choose **Show host key** and set that room key as the client's private bearer token (the `Authorization: Bearer <room key>` header). Keep the key out of URLs and prompts.
 
 For Codex, save the room key in the environment variable `TRIVIA_HOST_KEY` and replace `ROOM_CODE` in this command with your game's code:
 

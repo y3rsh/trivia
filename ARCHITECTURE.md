@@ -60,3 +60,5 @@ The built-in Christmas and family packs use the same versioned schema as imports
 - Deployment uses static assets for the SPA and routes `/api/*` through the Worker. [Cloudflare SPA routing documentation](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/).
 
 A room also accepts stateless MCP Streamable HTTP requests at `/api/games/{code}/mcp`. The Durable Object selects the display projection for anonymous requests and authenticates host requests with the room's bearer key on every call. Agent and WebSocket commands share the engine, receipt store, alarms and broadcasts.
+
+The site-wide MCP endpoint at `/api/mcp` accepts room codes as tool arguments and shares game creation and its admission limit with the browser API. The selected Durable Object validates the room key and uses the same command receipts as the room-specific endpoint. The public AI Catalog points to the site-wide Server Card.
