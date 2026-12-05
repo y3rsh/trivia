@@ -58,3 +58,5 @@ The built-in Christmas and family packs use the same versioned schema as imports
 - The default pack is long enough to choose from. Ending a round skips the unused questions in it.
 - The local simulator is a script outside the asset bundle. It requires both a local-only binding and a loopback origin, and authenticates with the configured local host password.
 - Deployment uses static assets for the SPA and routes `/api/*` through the Worker. [Cloudflare SPA routing documentation](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/).
+
+A room also accepts stateless MCP Streamable HTTP requests at `/api/games/{code}/mcp`. The Durable Object selects the display projection for anonymous requests and authenticates host requests with the room's bearer key on every call. Agent and WebSocket commands share the engine, receipt store, alarms and broadcasts.

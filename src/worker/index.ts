@@ -2,9 +2,18 @@ import { DurableObject } from 'cloudflare:workers'
 import { z } from 'zod'
 import { apply, expireTimer, makeGame, register, type Game } from '../engine/game'
 import { packSchema, type Pack } from '../engine/pack'
-import { codePattern, incoming, teamSchema, themeSchema, type Role } from '../engine/protocol'
+import {
+  codePattern,
+  incoming,
+  teamSchema,
+  themeSchema,
+  type Command,
+  type Role,
+} from '../engine/protocol'
 import { project, type ServerMessage } from '../engine/view'
 import { packs, packSummaries } from '../packs'
+
+import { serveRoomMcp } from './mcp'
 
 interface Env {
   GAMES: DurableObjectNamespace<GameRoom>
@@ -211,6 +220,43 @@ export class GameRoom extends DurableObject<Env> {
   override async fetch(request: Request) {
     const path = new URL(request.url).pathname.split('/').at(-1)
     if (!this.game) return failure('Game not found. Check the code and try again.', 404)
+    if (path === 'mcp') {
+      const token = bearer(request)
+      const hash = token ? await digest(token) : undefined
+      const game = this.game!
+      if (request.headers.has('Authorization') && hash !== game.host)
+        return failure('Invalid room host key', 401)
+      const role: Role = hash === game.host ? { type: 'host' } : { type: 'display' }
+      const bucket = (await digest(clientKey(request))).slice(0, 3)
+      if (!this.allow('mcp:' + bucket, 120, 60000)) return failure('Too many requests', 429)
+      return serveRoomMcp(
+        request,
+        () => {
+          const current = this.game!
+          const previous = current.timer.deadline
+          if (expireTimer(current, Date.now())) {
+            this.changed(current, 'timer expired')
+            this.schedule(current, previous)
+            this.broadcast(current)
+          }
+          const connected = new Set<string>()
+          for (const socket of this.ctx.getWebSockets()) {
+            const data = this.attachment(socket)
+            const teamId = data?.role?.type === 'team' ? data.role.teamId : null
+            if (
+              socket.readyState === WebSocket.OPEN &&
+              teamId &&
+              current.teams.some((team) => team.id === teamId && team.credential === data?.hash)
+            )
+              connected.add(teamId)
+          }
+          return project(current, role, connected, Date.now())
+        },
+        role.type === 'host'
+          ? (id, command) => this.runCommand(this.game!, role, id, command, Date.now())
+          : undefined,
+      )
+    }
     if (path === 'status' && request.method === 'GET') return json({ exists: true })
     if (path === 'socket' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
       if (
@@ -376,28 +422,35 @@ export class GameRoom extends DurableObject<Env> {
       })
       return
     }
-    const receiptKey = `command:${role.type === 'host' ? 'host' : role.teamId}:${packet.id}`
+    this.send(socket, this.runCommand(game, role, packet.id, packet.command, now))
+  }
+
+  private runCommand(
+    game: Game,
+    role: Exclude<Role, { type: 'display' }>,
+    id: string,
+    command: Command,
+    now: number,
+  ) {
+    const receiptKey = `command:${role.type === 'host' ? 'host' : role.teamId}:${id}`
     const prior = this.ctx.storage.kv.get<Receipt>(receiptKey)
-    if (prior) {
-      this.send(socket, prior)
-      return
-    }
+    if (prior) return prior
     const previous = game.timer.deadline
     if (expireTimer(game, now)) {
       this.changed(game, 'timer expired')
       this.broadcast(game)
     }
-    let receipt: Receipt = { kind: 'ack', id: packet.id, ok: true }
+    let receipt: Receipt = { kind: 'ack', id: id, ok: true }
     try {
       this.ctx.storage.transactionSync(() => {
-        apply(game, role, packet.command, { id: packet.id, now })
-        this.changed(game, packet.command.type, packet.id)
+        apply(game, role, command, { id: id, now })
+        this.changed(game, command.type, id)
         this.ctx.storage.kv.put(receiptKey, receipt)
       })
     } catch (error) {
       receipt = {
         kind: 'ack',
-        id: packet.id,
+        id: id,
         ok: false,
         error: error instanceof Error ? error.message : 'Command rejected',
       }
@@ -405,7 +458,7 @@ export class GameRoom extends DurableObject<Env> {
     }
     this.schedule(receipt.ok ? game : this.game!, previous)
     if (receipt.ok) this.broadcast(game)
-    this.send(socket, receipt)
+    return receipt
   }
 
   override webSocketClose(socket: WebSocket, code: number) {
@@ -458,7 +511,7 @@ export default {
         )
       }
     }
-    const route = /^\/api\/games\/([^/]+)\/(socket|join|recover|invite|status|pack)$/.exec(
+    const route = /^\/api\/games\/([^/]+)\/(socket|join|recover|invite|status|pack|mcp)$/.exec(
       url.pathname,
     )
     if (!route || !codePattern.test(route[1])) return failure('Game endpoint not found', 404)

@@ -52,6 +52,16 @@ For a music round, use `media: { "kind": "audio", "url": "/media/your-clip.mp3" 
 
 ## Connect an agent to a live game
 
+Hosts can connect an agent directly to a live game over **Streamable HTTP**. Create a room, then open **Show controls → Game access → Copy MCP URL**. The URL has the form `https://easytrivia.us/api/games/ROOM_CODE/mcp`. Paste it into a remote MCP client. For public standings and the current question, the URL alone is sufficient. To let a trusted agent run the game, choose **Show host key** and set that room key as the client's private bearer token (the `Authorization: Bearer <room key>` header). Keep the key out of URLs and prompts.
+
+For Codex, save the room key in the environment variable `TRIVIA_HOST_KEY` and replace `ROOM_CODE` in this command with your game's code:
+
+```sh
+codex mcp add easytrivia --url https://easytrivia.us/api/games/ROOM_CODE/mcp --bearer-token-env-var TRIVIA_HOST_KEY
+```
+
+Ask your agent to read the room, approve waiting teams, and start the first round when you are ready. The separate local stdio connection is also available.
+
 For Codex on the host laptop, run this from the repository root with your live room code in place of `ABCDE`:
 
 ```sh

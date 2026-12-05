@@ -1,3 +1,5 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -242,3 +244,68 @@ it('closes submissions on the authoritative alarm without a client command', asy
     for (const socket of sockets) socket.close()
   }
 }, 14000)
+
+it('connects remote MCP clients with room-scoped host controls and shared retry receipts', async () => {
+  const create = () =>
+    http<{ code: string; token: string }>('games', {
+      password: testPassword,
+      title: 'MCP rehearsal',
+      theme: 'christmas',
+      packId: 'custom',
+      pack: testPack,
+    })
+  const { data: room } = await create()
+  const endpoint = new URL(url + '/api/games/' + room.code + '/mcp')
+  const open = async (token?: string) => {
+    const client = new Client({ name: 'test-agent', version: '1.0' })
+    await client.connect(
+      new StreamableHTTPClientTransport(endpoint, {
+        requestInit: { headers: token ? { Authorization: 'Bearer ' + token } : {} },
+      }),
+    )
+    return client
+  }
+  const spectator = await open()
+  const host = await open(room.token)
+  try {
+    expect((await spectator.listTools()).tools.map((t) => t.name)).toEqual(['get_game_state'])
+    expect((await host.listTools()).tools.map((t) => t.name)).toContain('send_host_command')
+    const read = async (client: Client) => {
+      const response = await client.callTool({ name: 'get_game_state' })
+      const blocks = response.content as { type: string; text: string }[]
+      return JSON.parse(blocks[0].text) as Snapshot
+    }
+    expect((await read(spectator)).ledger).toBeUndefined()
+    expect((await read(host)).ledger).toEqual([])
+    const args = {
+      requestId: crypto.randomUUID(),
+      command: { type: 'screen', screen: 'scores' } as const,
+    }
+    expect((await spectator.callTool({ name: 'send_host_command', arguments: args })).isError).toBe(
+      true,
+    )
+    expect((await host.callTool({ name: 'send_host_command', arguments: args })).isError).toBe(
+      false,
+    )
+    const state = await read(spectator)
+    expect(state.screen).toBe('scores')
+    const live = await connect(room.code, room.token)
+    try {
+      expect((await live.send(args.command, args.requestId)).ok).toBe(true)
+      expect((await read(host)).version).toBe(state.version)
+    } finally {
+      live.socket.close()
+    }
+    expect(
+      (
+        await fetch(endpoint, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + (await create()).data.token },
+        })
+      ).status,
+    ).toBe(401)
+  } finally {
+    await host.close()
+    await spectator.close()
+  }
+})

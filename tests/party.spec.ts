@@ -106,6 +106,7 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await click(host, 'Next question')
   await click(host, 'Reveal question')
   await click(host, 'Show controls')
+  await expect(host.getByRole('button', { name: 'Copy MCP URL' })).toBeVisible()
   const ledgerEntry = host.locator('.ledger-list li').filter({ hasText: winner }).first()
   await ledgerEntry.getByText('Question & answer').click()
   await expect(ledgerEntry.getByText('Name the boy from Home Alone.')).toBeVisible()

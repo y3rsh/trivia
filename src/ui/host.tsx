@@ -767,6 +767,16 @@ function Console({ code, token }: { code: string; token: string }) {
               <div className="host-side">
                 <section className="panel form-stack">
                   <h2>Game access</h2>
+                  <h3>Connect an AI agent</h3>
+                  <p className="muted">
+                    Add this URL as a Streamable HTTP MCP server in your agent. For host controls,
+                    set the room’s host key as its private bearer token. The URL alone gives
+                    spectator access.
+                  </p>
+                  <CopyButton
+                    value={new URL('/api/games/' + code + '/mcp', location.origin).href}
+                    text="Copy MCP URL"
+                  />
                   <button className="button secondary" onClick={() => setExpandKey(!expandKey)}>
                     <KeyRound size={17} /> {expandKey ? 'Hide' : 'Show'} host key
                   </button>

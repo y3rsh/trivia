@@ -127,7 +127,10 @@ export function Home() {
               </span>
               <div>
                 <h3>Host on a laptop</h3>
-                <p>Pick a question pack and run the show.</p>
+                <p>
+                  Pick a question pack. Run the show yourself or connect an AI agent from Show
+                  controls.
+                </p>
               </div>
             </article>
             <article>
