@@ -1,0 +1,118 @@
+# Trivia · Christmas Party
+
+Run a live Christmas game show with a host laptop, a shared TV, and one phone per team. Up to 20 teams can join with a QR code or a five-character game code.
+
+## Run locally
+
+You need Node.js 24 and pnpm 10.
+
+```sh
+pnpm install --frozen-lockfile
+cp .dev.vars.example .dev.vars
+pnpm dev
+```
+
+Open [Trivia on localhost](http://localhost:8787). Use `local-christmas-party` as the local host password if you copied the example unchanged. Wrangler runs the Worker and SQLite-backed Durable Objects locally and persists games under `.wrangler/state`.
+
+1. Choose **Host a game**, keep the **Christmas Party** pack and theme, and create the game.
+2. Click **Open TV display**. Move that window to the TV or cast the tab. Use its fullscreen and sound controls once at the start.
+3. Ask teams to scan the QR code or enter the game code. Use **Teams** to add, rename, approve, or remove teams and change scores.
+4. Start with at least two approved teams. Reveal each question, open its controls, and judge or reveal answers as prompted. Start the timer when the room is ready.
+5. Use **Show controls → Show host key** to save the private key if you need to resume from a different browser.
+
+In **Show controls → On question reveal**, enable either automatic buzzers for buzzer questions or automatic timer starts, or both. Each setting applies to future reveals in that game.
+
+The Christmas pack includes 62 questions across six rounds. For a shorter party, pick questions from the host’s dropdown or the category board and use **End round** between rounds. Leave time for the final wager. Bring whiteboards or paper for the physical round. Use the TV’s **Enable sound** button before the music round. If a browser blocks a clip, select **Enable playback** on the TV.
+
+### Rehearse on several devices
+
+On one computer, use separate browser profiles or private windows for each simulated team. One browser profile stores one controller per room.
+
+For phones on your Wi-Fi, run `pnpm dev`. It listens on the LAN and shows the laptop’s detected IPv4 address in the lobby join URL, QR code and copy button, even when you host from localhost. On a laptop with several adapters, select the Wi-Fi address explicitly with `TRIVIA_LAN_IP=192.168.1.20 pnpm dev` (substitute your laptop’s address). Your network must allow devices to communicate and your firewall must allow the Wrangler port. Browser wake lock needs a secure context and may be unavailable over LAN HTTP. Use a deployed HTTPS domain to rehearse device features before the party.
+
+Run `pnpm simulate` in a second terminal to create two scripted teams, race the buzzer, reconnect a controller, submit answers, and finish a wager round. Open the printed TV link to follow along. Use `TRIVIA_DEMO_PACE=0` for a fast smoke test. The simulator requires `DEV_SIMULATION=true` on loopback in local Wrangler.
+
+## Packs, scoring and themes
+
+- **Christmas Party** uses first to buzz, private text, multiple choice, closest answer, whiteboard, multimedia, a category board with a hidden solo bonus, and a final wager.
+- **Family Trivia** is a small editable example. Create a game with it, go to **Show controls → Export question pack**, edit the JSON, and import it during setup.
+- Select **Classic Game Show** to use the neutral theme. The theme controls the TV and team controller independently of the selected pack.
+- Choose **Show controls → Scoring ledger** to reverse an individual award. **Teams → Undo last scoring action** reverses the most recent active award. The ledger retains both the original and its reversal.
+
+Version 1 packs contain rounds with `sequence` or `board` navigation, named categories, and questions with unique IDs. Import validation checks scoring limits, choices, mode constraints, and final-wager placement. Use the included [family pack](src/packs/family.json) as the starting template. [Schema and scoring options](src/engine/pack.ts).
+
+For a music round, use `media: { "kind": "audio", "url": "/media/your-clip.mp3" }` with a file under `public/media/`, or use an HTTPS URL. The `image` and `video` kinds work the same way. Give images descriptive `alt` text and avoid answer-revealing filenames or media metadata. Use clips and photos you have permission to share. HTTPS media URLs are fetched by the TV browser and must work without private credentials. The included audio consists of original synthesized recordings of three traditional melodies. Private family photos should use an HTTPS host with appropriate access controls for the audience.
+
+### Recovery during a game
+
+- **Host** can refresh the page in the same browser or use the room code and saved host key on another browser.
+- **Teams** can refresh and reconnect in the same browser. To change phones, copy the **Controller recovery key**, enter it under **Recover controller** on the new phone, and ask the host to approve the transfer. Approval revokes the old phone. Do not clear browser data until the key is saved.
+- **Host-added teams** can get an initial controller key from their roster entry. Give it to the team and approve the incoming controller.
+- **TV** can refresh at any time. It receives the current public state when it reconnects.
+
+## Connect an agent to a live game
+
+For Codex on the host laptop, run this from the repository root with your live room code in place of `ABCDE`:
+
+```sh
+codex mcp add trivia --env TRIVIA_GAME_CODE=ABCDE -- node "$PWD/scripts/trivia-mcp.mjs"
+```
+
+For other clients, configure this project’s Node.js 24 stdio MCP server in your agent. Replace the path and game code with your own. The server connects to the running room on each tool call.
+
+```json
+{
+  "mcpServers": {
+    "trivia": {
+      "command": "node",
+      "args": ["/absolute/path/to/trivia/scripts/trivia-mcp.mjs"],
+      "env": {
+        "TRIVIA_URL": "http://127.0.0.1:8787",
+        "TRIVIA_GAME_CODE": "ABCDE"
+      }
+    }
+  }
+}
+```
+
+Ask the agent to use `get_game_state` for the current round and standings. For an agent running elsewhere, set `TRIVIA_URL` to the reachable LAN or deployed HTTPS origin. To give a trusted agent host access, supply `TRIVIA_HOST_KEY` through its private MCP environment settings using **Show controls → Show host key**. This enables private answers and the `send_host_command` tool, including scoring and advancing the game. Relaunch the MCP server after changing rooms or credentials.
+
+## Verification
+
+```sh
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test:unit
+pnpm test:integration
+pnpm exec playwright install chromium
+pnpm test:e2e
+pnpm build
+pnpm exec wrangler deploy --dry-run --outdir .wrangler/deploy-preview
+```
+
+`pnpm test` builds the site and runs both Vitest suites. The integration test starts local Wrangler, checks authorization and simultaneous WebSocket commands, and restarts the runtime to verify persisted scores, submissions, credentials, and command receipts. The Playwright suite uses independent host, TV, and phone contexts and keeps traces and screenshots on failure.
+
+## Deploy to Cloudflare
+
+Create or sign in to a Cloudflare account that has Workers enabled. This project uses one Worker with Static Assets and a SQLite-backed Durable Object class. The migration in `wrangler.jsonc` provisions the class on the first deployment. There is no external database to set up.
+
+```sh
+pnpm exec wrangler login
+pnpm deploy
+pnpm exec wrangler secret put HOST_PASSWORD
+```
+
+Enter a new high-entropy host password when prompted. Open the HTTPS URL printed by Wrangler after setting the secret. Treat the host password and each room’s host key as private. Store the host password in Cloudflare Secrets. [Cloudflare secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+For a custom hostname, select the Worker in **Workers & Pages → Settings → Domains & Routes → Add → Custom Domain**. Use a subdomain in an active Cloudflare zone, such as `trivia.example.com`. Open the game and TV display on that hostname so the invitation QR code uses the same origin. [Cloudflare custom domains documentation](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+
+For GitHub Actions, add `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` to the repository’s `production` environment. Provision `HOST_PASSWORD` directly on the Worker. Run **Deploy to Cloudflare** manually from `main`. It runs the checks before deploying. [Cloudflare GitHub Actions documentation](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
+
+Cloudflare Workers Free supports SQLite-backed Durable Objects. Each room has one authoritative object. WebSocket hibernation and local countdown rendering reduce active runtime usage. Account quotas are shared with other Workers and can interrupt a game if reached. Rehearse on the target account and network before the event. [Cloudflare Durable Objects pricing and limits](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+
+See [Architecture](ARCHITECTURE.md), [Implementation plan](IMPLEMENTATION_PLAN.md) and [Agent guide](AGENTS.md).
+
+## License
+
+Released under the [MIT License](LICENSE).

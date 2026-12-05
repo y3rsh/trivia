@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "family-trivia",
+  "name": "Family Trivia",
+  "description": "A short example pack to export and personalize with your own stories and family photos.",
+  "rounds": [
+    {
+      "id": "family",
+      "name": "Around the Table",
+      "navigation": "sequence",
+      "categories": ["Family Favorites"],
+      "questions": [
+        {
+          "id": "favorite-dessert",
+          "category": "Family Favorites",
+          "prompt": "Example: Which dessert does Grandma bring to the family dinner?",
+          "answer": "Apple pie",
+          "alternatives": ["pie", "apple"],
+          "explanation": "Replace this with a story about a favorite family dish.",
+          "mode": "text",
+          "points": 100
+        },
+        {
+          "id": "family-guess",
+          "category": "Family Favorites",
+          "prompt": "Example: How many people are in our most recent family photo?",
+          "answer": "12",
+          "explanation": "Replace the number and optionally add the photo using a media reference.",
+          "mode": "closest",
+          "points": 200
+        }
+      ]
+    }
+  ]
+}

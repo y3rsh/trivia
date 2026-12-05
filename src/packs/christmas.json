@@ -1,0 +1,887 @@
+{
+  "version": 1,
+  "id": "christmas-party",
+  "name": "Christmas Party",
+  "description": "Six festive rounds with classic trivia, a category board, Christmas melodies, and a final wager.",
+  "rounds": [
+    {
+      "id": "warmup",
+      "name": "The Christmas Warm-Up",
+      "navigation": "sequence",
+      "categories": [
+        "Christmas Movies",
+        "Christmas Music",
+        "General Knowledge",
+        "Food & Traditions",
+        "Around the World",
+        "Christmas Numbers"
+      ],
+      "questions": [
+        {
+          "id": "warmup-1",
+          "category": "Christmas Movies",
+          "prompt": "What is the first name of the boy left home alone in the original Home Alone?",
+          "answer": "Kevin",
+          "explanation": "Kevin McCallister is accidentally left behind when his family flies to Paris.",
+          "points": 100,
+          "mode": "buzz",
+          "difficulty": "easy",
+          "alternatives": ["Kevin McCallister"],
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "warmup-2",
+          "category": "Christmas Music",
+          "prompt": "Which instrument does the little drummer boy play?",
+          "answer": "Drum",
+          "explanation": "The boy offers to play his drum as a gift.",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": ["Tambourine", "Trumpet", "Drum", "Flute"]
+        },
+        {
+          "id": "warmup-3",
+          "category": "General Knowledge",
+          "prompt": "What is the name of the reindeer famous for a red nose?",
+          "answer": "Rudolph",
+          "explanation": "The glowing nose helps Santa navigate in the fog.",
+          "points": 100,
+          "mode": "text",
+          "difficulty": "easy",
+          "alternatives": ["Rudolph the Red-Nosed Reindeer"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "warmup-4",
+          "category": "Food & Traditions",
+          "prompt": "What is the main shape of a traditional candy cane?",
+          "answer": "Hook",
+          "explanation": "A candy cane has a curved end and a long straight stem.",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": ["Star", "Hook", "Ring", "Triangle"]
+        },
+        {
+          "id": "warmup-5",
+          "category": "Christmas Movies",
+          "prompt": "In How the Grinch Stole Christmas, what is the name of the Grinch’s dog?",
+          "answer": "Max",
+          "explanation": "Max helps pull the Grinch’s sleigh.",
+          "points": 100,
+          "mode": "buzz",
+          "difficulty": "easy",
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "warmup-6",
+          "category": "Around the World",
+          "prompt": "What holiday is celebrated on December 26 in the United Kingdom as a public holiday?",
+          "answer": "Boxing Day",
+          "explanation": "Boxing Day follows Christmas Day.",
+          "points": 100,
+          "mode": "text",
+          "difficulty": "easy",
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "warmup-7",
+          "category": "Food & Traditions",
+          "prompt": "Draw or write the name of the warm drink traditionally made with cocoa or chocolate and often served with marshmallows.",
+          "answer": "Hot chocolate",
+          "explanation": "Marshmallows and whipped cream are common toppings.",
+          "points": 100,
+          "mode": "whiteboard",
+          "difficulty": "easy",
+          "alternatives": ["hot cocoa"]
+        },
+        {
+          "id": "warmup-8",
+          "category": "Christmas Numbers",
+          "prompt": "How many gifts in total are given across all verses of The Twelve Days of Christmas, counting each repeated gift?",
+          "answer": "364",
+          "explanation": "The daily totals are triangular numbers from 1 through 78, and they add to 364.",
+          "points": 200,
+          "mode": "closest",
+          "difficulty": "medium"
+        },
+        {
+          "id": "warmup-9",
+          "category": "Christmas Music",
+          "prompt": "What is the name of the snowman brought to life by a magical old silk hat?",
+          "answer": "Frosty",
+          "explanation": "The old hat brings Frosty to life in the song.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Frosty the Snowman"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "warmup-10",
+          "category": "General Knowledge",
+          "prompt": "Which plant has spiky leaves and red berries on many Christmas decorations?",
+          "answer": "Holly",
+          "explanation": "Common holly is recognizable by its spiny leaves and red berries.",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": ["Ivy", "Holly", "Poinsettia", "Mistletoe"]
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "name": "Pick a Category",
+      "navigation": "board",
+      "categories": [
+        "Christmas Movies",
+        "Christmas Music",
+        "Christmas History",
+        "Around the World",
+        "Food & Traditions"
+      ],
+      "questions": [
+        {
+          "id": "board-1",
+          "category": "Christmas Movies",
+          "prompt": "In Elf, what is the name of the human raised by Santa’s elves?",
+          "answer": "Buddy",
+          "explanation": "Buddy travels to New York City to find his father.",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": ["Walter", "Jovie", "Buddy", "Charlie"]
+        },
+        {
+          "id": "board-2",
+          "category": "Christmas Movies",
+          "prompt": "In the 1990 film Home Alone, to which city is the family traveling?",
+          "answer": "Paris",
+          "explanation": "The McCallisters fly to Paris for the holidays.",
+          "points": 200,
+          "mode": "buzz",
+          "difficulty": "medium",
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "board-3",
+          "category": "Christmas Movies",
+          "prompt": "What is the name of the town in It’s a Wonderful Life?",
+          "answer": "Bedford Falls",
+          "explanation": "The fictional New York town is home to George Bailey.",
+          "points": 300,
+          "mode": "text",
+          "difficulty": "hard",
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-4",
+          "category": "Christmas Movies",
+          "prompt": "In The Muppet Christmas Carol, which actor plays Ebenezer Scrooge?",
+          "answer": "Michael Caine",
+          "explanation": "Caine plays Scrooge alongside the Muppet cast.",
+          "points": 400,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Sir Michael Caine"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-5",
+          "category": "Christmas Movies",
+          "prompt": "What does Ralphie want for Christmas in A Christmas Story?",
+          "answer": "Red Ryder BB gun",
+          "explanation": "The adults tell him he will shoot his eye out.",
+          "points": 500,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Red Ryder", "BB gun", "Red Ryder carbine action air rifle"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-6",
+          "category": "Christmas Music",
+          "prompt": "What kind of sleigh does the singer ride in Jingle Bells?",
+          "answer": "One-horse open sleigh",
+          "explanation": "The chorus describes dashing through the snow in a one-horse open sleigh.",
+          "points": 100,
+          "mode": "buzz",
+          "difficulty": "easy",
+          "alternatives": ["one horse open sleigh"],
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "board-7",
+          "category": "Christmas Music",
+          "prompt": "Which duo first released Last Christmas in 1984?",
+          "answer": "Wham!",
+          "explanation": "The single was released by George Michael and Andrew Ridgeley’s duo.",
+          "points": 200,
+          "mode": "choice",
+          "difficulty": "medium",
+          "options": ["Wham!", "Pet Shop Boys", "Air Supply", "Eurythmics"]
+        },
+        {
+          "id": "board-8",
+          "category": "Christmas Music",
+          "prompt": "Who originally released All I Want for Christmas Is You in 1994?",
+          "answer": "Mariah Carey",
+          "explanation": "The song appears on her album Merry Christmas.",
+          "points": 300,
+          "mode": "text",
+          "difficulty": "hard",
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-9",
+          "category": "Christmas Music",
+          "prompt": "What is the English title of the carol first performed as Stille Nacht?",
+          "answer": "Silent Night",
+          "explanation": "The German title translates as Silent Night.",
+          "points": 400,
+          "mode": "text",
+          "difficulty": "medium",
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-10",
+          "category": "Christmas Music",
+          "prompt": "Who wrote the song White Christmas recorded by Bing Crosby?",
+          "answer": "Irving Berlin",
+          "explanation": "The song appears in the film Holiday Inn.",
+          "points": 500,
+          "mode": "text",
+          "difficulty": "medium",
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-11",
+          "category": "Christmas History",
+          "prompt": "Who wrote A Christmas Carol?",
+          "answer": "Charles Dickens",
+          "explanation": "Dickens published the novella in 1843.",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": ["Jane Austen", "Mark Twain", "Charles Dickens", "Lewis Carroll"],
+          "source": "https://www.collections.dickensmuseum.com/object--lib-7192--2023-110"
+        },
+        {
+          "id": "board-12",
+          "category": "Christmas History",
+          "prompt": "What is the last name of the man who says “Bah! Humbug!” in A Christmas Carol?",
+          "answer": "Scrooge",
+          "explanation": "Scrooge is the protagonist of Dickens’s novella.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Ebenezer Scrooge"],
+          "scoring": {
+            "editing": true
+          },
+          "source": "https://www.collections.dickensmuseum.com/object--lib-7192--2023-110"
+        },
+        {
+          "id": "board-13",
+          "category": "Christmas History",
+          "prompt": "Which queen appears with her family around a Christmas tree in a widely circulated British illustration from 1848?",
+          "answer": "Queen Victoria",
+          "explanation": "The illustration showed Victoria, Albert, and their children at Windsor Castle.",
+          "points": 300,
+          "mode": "choice",
+          "difficulty": "hard",
+          "options": ["Queen Victoria", "Queen Anne", "Queen Elizabeth I", "Queen Mary I"],
+          "source": "https://www.rct.uk/articles/royal-christmas-trees"
+        },
+        {
+          "id": "board-14",
+          "category": "Christmas History",
+          "prompt": "In what year was A Christmas Carol first published?",
+          "answer": "1843",
+          "explanation": "The novella first appeared in December of 1843.",
+          "points": 400,
+          "mode": "closest",
+          "difficulty": "medium"
+        },
+        {
+          "id": "board-15",
+          "category": "Christmas History",
+          "prompt": "Which saint, a bishop of Myra, helped inspire the figure of Santa Claus?",
+          "answer": "Saint Nicholas",
+          "explanation": "Stories of Nicholas’s generosity helped inspire later traditions.",
+          "points": 500,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["St Nicholas", "Nicholas of Myra"],
+          "bonus": {
+            "hidden": true,
+            "multiplier": 2,
+            "solo": true
+          },
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-16",
+          "category": "Around the World",
+          "prompt": "What does “Feliz Navidad” mean in English?",
+          "answer": "Merry Christmas",
+          "explanation": "Navidad is the Spanish word for Christmas.",
+          "points": 100,
+          "mode": "text",
+          "difficulty": "easy",
+          "alternatives": ["Happy Christmas"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-17",
+          "category": "Around the World",
+          "prompt": "Which country has a tradition of eating Kentucky Fried Chicken at Christmas?",
+          "answer": "Japan",
+          "explanation": "A successful marketing campaign helped establish the custom.",
+          "points": 200,
+          "mode": "choice",
+          "difficulty": "medium",
+          "options": ["Portugal", "Finland", "Canada", "Japan"]
+        },
+        {
+          "id": "board-18",
+          "category": "Around the World",
+          "prompt": "What is the Spanish name for the celebration that reenacts Mary and Joseph’s search for lodging before Christmas?",
+          "answer": "Las Posadas",
+          "explanation": "Las Posadas is observed over nine nights in Mexico and elsewhere.",
+          "points": 300,
+          "mode": "text",
+          "difficulty": "hard",
+          "alternatives": ["Posadas"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-19",
+          "category": "Around the World",
+          "prompt": "In which country does the gift-bringing figure La Befana appear in Epiphany traditions?",
+          "answer": "Italy",
+          "explanation": "La Befana visits children around the eve of Epiphany.",
+          "points": 400,
+          "mode": "choice",
+          "difficulty": "medium",
+          "options": ["Sweden", "Italy", "Greece", "Poland"]
+        },
+        {
+          "id": "board-20",
+          "category": "Around the World",
+          "prompt": "How many Yule Lads visit children in Icelandic Christmas folklore?",
+          "answer": "13",
+          "explanation": "One arrives on each of the thirteen nights leading up to Christmas.",
+          "points": 500,
+          "mode": "closest",
+          "difficulty": "medium"
+        },
+        {
+          "id": "board-21",
+          "category": "Food & Traditions",
+          "prompt": "What cookie is often shaped like a little person and decorated with icing at Christmas?",
+          "answer": "Gingerbread",
+          "explanation": "Gingerbread figures are a common holiday cookie shape.",
+          "points": 100,
+          "mode": "buzz",
+          "difficulty": "easy",
+          "alternatives": ["Gingerbread man", "gingerbread person", "gingerbread cookie"],
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "board-22",
+          "category": "Food & Traditions",
+          "prompt": "Which creamy Christmas drink traditionally contains eggs, milk or cream, and sugar?",
+          "answer": "Eggnog",
+          "explanation": "Nutmeg is a common garnish.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-23",
+          "category": "Food & Traditions",
+          "prompt": "Which country is the traditional home of panettone?",
+          "answer": "Italy",
+          "explanation": "The sweet, domed bread is associated with Milan.",
+          "points": 300,
+          "mode": "choice",
+          "difficulty": "hard",
+          "options": ["Germany", "Belgium", "Spain", "Italy"]
+        },
+        {
+          "id": "board-24",
+          "category": "Food & Traditions",
+          "prompt": "What is the French name for the dessert shaped like a Yule log?",
+          "answer": "Bûche de Noël",
+          "explanation": "A rolled sponge cake is often decorated to resemble a log.",
+          "points": 400,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["buche de noel", "la buche de noel"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "board-25",
+          "category": "Food & Traditions",
+          "prompt": "What German Christmas bread is often made with dried fruit and dusted with powdered sugar?",
+          "answer": "Stollen",
+          "explanation": "Stollen is strongly associated with Dresden.",
+          "points": 500,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Christstollen", "Dresdner Stollen"],
+          "scoring": {
+            "editing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "mix",
+      "name": "Christmas Mix",
+      "navigation": "sequence",
+      "categories": [
+        "General Knowledge",
+        "Christmas Movies",
+        "Christmas Numbers",
+        "Christmas Music",
+        "Food & Traditions",
+        "Around the World",
+        "Christmas History"
+      ],
+      "questions": [
+        {
+          "id": "mix-1",
+          "category": "General Knowledge",
+          "prompt": "What color are the showy leaves on the most familiar variety of poinsettia?",
+          "answer": "Red",
+          "explanation": "The colorful parts are bracts, or modified leaves.",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": ["Purple", "Red", "Blue", "Orange"]
+        },
+        {
+          "id": "mix-2",
+          "category": "Christmas Movies",
+          "prompt": "What type of transport takes the children to the North Pole in The Polar Express?",
+          "answer": "Train",
+          "explanation": "The Polar Express is a train bound for the North Pole.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Steam train"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "mix-3",
+          "category": "Christmas Numbers",
+          "prompt": "How many reindeer pull the sleigh in A Visit from St. Nicholas, excluding Rudolph?",
+          "answer": "8",
+          "explanation": "The poem names eight reindeer. Rudolph was introduced much later.",
+          "points": 100,
+          "mode": "closest",
+          "difficulty": "easy"
+        },
+        {
+          "id": "mix-4",
+          "category": "Christmas Music",
+          "prompt": "What kind of tree is addressed in the opening of “O Christmas Tree”?",
+          "answer": "Fir",
+          "explanation": "The German title O Tannenbaum refers to a fir tree.",
+          "points": 200,
+          "mode": "buzz",
+          "difficulty": "medium",
+          "alternatives": ["Fir tree", "Tannenbaum"],
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "mix-5",
+          "category": "Food & Traditions",
+          "prompt": "Write the name of the small paper party favor pulled apart at British Christmas dinners.",
+          "answer": "Christmas cracker",
+          "explanation": "Christmas crackers often contain a paper crown and a joke.",
+          "points": 100,
+          "mode": "whiteboard",
+          "difficulty": "easy",
+          "alternatives": ["cracker", "crackers", "Christmas crackers"]
+        },
+        {
+          "id": "mix-6",
+          "category": "Around the World",
+          "prompt": "Which country gives London the Christmas tree displayed in Trafalgar Square each year?",
+          "answer": "Norway",
+          "explanation": "Oslo began sending the tree in 1947.",
+          "points": 200,
+          "mode": "choice",
+          "difficulty": "medium",
+          "options": ["Denmark", "Iceland", "Norway", "Sweden"],
+          "source": "https://www.london.gov.uk/who-we-are/city-halls-buildings-and-squares/trafalgar-square/christmas"
+        },
+        {
+          "id": "mix-7",
+          "category": "Christmas History",
+          "prompt": "What newspaper first published A Visit from St. Nicholas in 1823?",
+          "answer": "Troy Sentinel",
+          "explanation": "The poem appeared anonymously in the New York newspaper.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["The Troy Sentinel"],
+          "scoring": {
+            "editing": true
+          },
+          "source": "https://tile.loc.gov/storage-services/service/rbc/rbpe/rbpe11/rbpe118/11804300/11804300.pdf#page=2"
+        },
+        {
+          "id": "mix-8",
+          "category": "Christmas Numbers",
+          "prompt": "Counting Christmas Day as day one, how many days are there from December 25 through January 5 inclusive?",
+          "answer": "12",
+          "explanation": "There are seven days in December and five in January in this span.",
+          "points": 200,
+          "mode": "closest",
+          "difficulty": "medium"
+        },
+        {
+          "id": "mix-9",
+          "category": "General Knowledge",
+          "prompt": "What vehicle does Santa traditionally use to deliver his gifts?",
+          "answer": "Sleigh",
+          "explanation": "Santa’s sleigh is pulled by reindeer.",
+          "points": 100,
+          "mode": "buzz",
+          "difficulty": "easy",
+          "alternatives": ["sled"],
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "mix-10",
+          "category": "Food & Traditions",
+          "prompt": "What name is given to the British small pastry filled with spiced dried fruit at Christmas?",
+          "answer": "Mince pie",
+          "explanation": "Mince pie is commonly filled with sweet mincemeat.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Mince pies"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "mix-11",
+          "category": "Christmas Movies",
+          "prompt": "In It’s a Wonderful Life, what is Bedford Falls called in the reality where George Bailey was never born?",
+          "answer": "Pottersville",
+          "explanation": "In the alternate reality, Bedford Falls is named Pottersville.",
+          "points": 200,
+          "mode": "choice",
+          "difficulty": "medium",
+          "options": ["Bedford City", "Bailey Park", "Pottersville", "Pinecrest"]
+        },
+        {
+          "id": "mix-12",
+          "category": "Christmas Music",
+          "prompt": "Which ballet features the Dance of the Sugar Plum Fairy?",
+          "answer": "The Nutcracker",
+          "explanation": "Tchaikovsky composed the ballet’s music.",
+          "points": 300,
+          "mode": "text",
+          "difficulty": "hard",
+          "alternatives": ["Nutcracker"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "mix-13",
+          "category": "Around the World",
+          "prompt": "What is Santa Claus commonly called in France?",
+          "answer": "Père Noël",
+          "explanation": "The name translates to Father Christmas.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Pere Noel", "Le Père Noël"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "mix-14",
+          "category": "Christmas History",
+          "prompt": "In which country was Silent Night first performed in 1818?",
+          "answer": "Austria",
+          "explanation": "It was first performed in Oberndorf, near Salzburg.",
+          "points": 300,
+          "mode": "choice",
+          "difficulty": "hard",
+          "options": ["France", "Austria", "Switzerland", "Germany"],
+          "source": "https://www.stille-nacht-museum.at/en/silent-nightholy-night/history/"
+        },
+        {
+          "id": "mix-15",
+          "category": "Christmas Numbers",
+          "prompt": "How many total points does a five-pointed Christmas star have if you draw eight of them?",
+          "answer": "40",
+          "explanation": "Eight stars with five points each give 40 points.",
+          "points": 200,
+          "mode": "closest",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "name": "Name That Christmas Song",
+      "navigation": "sequence",
+      "categories": ["Name That Christmas Song"],
+      "questions": [
+        {
+          "id": "music-1",
+          "category": "Name That Christmas Song",
+          "prompt": "Listen to the clip. Name this Christmas song.",
+          "answer": "Jingle Bells",
+          "explanation": "James Lord Pierpont published the song as The One Horse Open Sleigh.",
+          "points": 200,
+          "mode": "buzz",
+          "difficulty": "medium",
+          "media": {
+            "kind": "audio",
+            "url": "/media/clip-p7s4.wav",
+            "alt": "Instrumental Christmas melody"
+          },
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "music-2",
+          "category": "Name That Christmas Song",
+          "prompt": "Listen to the clip. Name this Christmas carol.",
+          "answer": "Silent Night",
+          "explanation": "The carol first premiered in 1818 in Austria.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Stille Nacht"],
+          "media": {
+            "kind": "audio",
+            "url": "/media/clip-a9k2.wav",
+            "alt": "Instrumental Christmas melody"
+          },
+          "scoring": {
+            "editing": true
+          },
+          "source": "https://www.stille-nacht-museum.at/en/silent-nightholy-night/history/"
+        },
+        {
+          "id": "music-3",
+          "category": "Name That Christmas Song",
+          "prompt": "Listen to the clip. Name this Christmas carol.",
+          "answer": "Deck the Halls",
+          "explanation": "The melody comes from the Welsh tune Nos Galan.",
+          "points": 200,
+          "mode": "buzz",
+          "difficulty": "medium",
+          "alternatives": ["Deck the Hall"],
+          "media": {
+            "kind": "audio",
+            "url": "/media/clip-m3r8.wav",
+            "alt": "Instrumental Christmas melody"
+          },
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "music-4",
+          "category": "Name That Christmas Song",
+          "prompt": "Which carol has the refrain “Gloria in excelsis Deo”?",
+          "answer": "Angels We Have Heard on High",
+          "explanation": "The Latin refrain means “Glory to God in the highest.”",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": [
+            "Angels We Have Heard on High",
+            "The First Noel",
+            "Away in a Manger",
+            "Good King Wenceslas"
+          ]
+        },
+        {
+          "id": "music-5",
+          "category": "Name That Christmas Song",
+          "prompt": "Which carol tells of a king and his page taking food to a poor man on the Feast of Stephen?",
+          "answer": "Good King Wenceslas",
+          "explanation": "The story is set on the Feast of Stephen, December 26.",
+          "points": 300,
+          "mode": "text",
+          "difficulty": "hard",
+          "alternatives": ["Wenceslas"],
+          "scoring": {
+            "editing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lightning",
+      "name": "Stocking Stuffers",
+      "navigation": "sequence",
+      "categories": [
+        "General Knowledge",
+        "Christmas Movies",
+        "Christmas Numbers",
+        "Around the World",
+        "Food & Traditions",
+        "Christmas History"
+      ],
+      "questions": [
+        {
+          "id": "lightning-1",
+          "category": "General Knowledge",
+          "prompt": "What do people traditionally hang by the fireplace for Santa to fill?",
+          "answer": "Stockings",
+          "explanation": "Stockings are filled with small gifts and treats.",
+          "points": 100,
+          "mode": "buzz",
+          "difficulty": "easy",
+          "alternatives": ["Christmas stockings"],
+          "scoring": {
+            "incorrect": -25
+          }
+        },
+        {
+          "id": "lightning-2",
+          "category": "Christmas Movies",
+          "prompt": "In the animated film Klaus, what is Jesper’s job?",
+          "answer": "Postman",
+          "explanation": "Jesper is assigned to run the post office in Smeerensburg.",
+          "points": 200,
+          "mode": "text",
+          "difficulty": "medium",
+          "alternatives": ["Postal worker", "mailman", "postmaster", "letter carrier"],
+          "scoring": {
+            "editing": true
+          }
+        },
+        {
+          "id": "lightning-3",
+          "category": "Christmas Numbers",
+          "prompt": "How many hours are in the entire month of December?",
+          "answer": "744",
+          "explanation": "December has 31 days, and each day has 24 hours.",
+          "points": 200,
+          "mode": "closest",
+          "difficulty": "medium"
+        },
+        {
+          "id": "lightning-4",
+          "category": "Around the World",
+          "prompt": "Write the English name of the celebration on January 6 traditionally associated with the visit of the Magi.",
+          "answer": "Epiphany",
+          "explanation": "Many Christian traditions celebrate Epiphany on January 6.",
+          "points": 200,
+          "mode": "whiteboard",
+          "difficulty": "medium",
+          "alternatives": ["Three Kings Day", "the epiphany"]
+        },
+        {
+          "id": "lightning-5",
+          "category": "Food & Traditions",
+          "prompt": "What spice gives many gingerbread recipes their name?",
+          "answer": "Ginger",
+          "explanation": "Ginger is the namesake, often used with other warm spices.",
+          "points": 100,
+          "mode": "choice",
+          "difficulty": "easy",
+          "options": ["Ginger", "Clove", "Cinnamon", "Nutmeg"]
+        },
+        {
+          "id": "lightning-6",
+          "category": "Christmas History",
+          "prompt": "What is the first name of the character Marley who visits Scrooge as a ghost?",
+          "answer": "Jacob",
+          "explanation": "Jacob Marley was Scrooge’s former business partner.",
+          "points": 300,
+          "mode": "text",
+          "difficulty": "hard",
+          "alternatives": ["Jacob Marley"],
+          "scoring": {
+            "editing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "The Final Wager",
+      "navigation": "sequence",
+      "categories": ["Christmas Literature"],
+      "questions": [
+        {
+          "id": "final-1",
+          "category": "Christmas Literature",
+          "prompt": "In A Christmas Carol, what is the name of Bob Cratchit’s youngest son?",
+          "answer": "Tiny Tim",
+          "explanation": "Tiny Tim delivers the line “God bless us every one!”",
+          "points": 300,
+          "mode": "wager",
+          "difficulty": "hard",
+          "alternatives": ["Timothy Cratchit", "Tim Cratchit", "Tim"]
+        }
+      ]
+    }
+  ]
+}
