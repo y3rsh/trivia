@@ -294,6 +294,7 @@ test('opens the AI connection guide from the homepage on a phone', async ({ page
   await page.getByRole('link', { name: 'Connect your AI' }).click()
   await expect(page).toHaveURL(/\/connect-ai$/)
   await expect(page.getByRole('heading', { name: 'Connect your AI' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy chat prompt' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy host prompt' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   const discovery = await page.request.get('/llms.txt')

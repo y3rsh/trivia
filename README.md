@@ -54,6 +54,8 @@ For a music round, use `media: { "kind": "audio", "url": "/media/your-clip.mp3" 
 
 Open the [Connect your AI guide](https://easytrivia.us/connect-ai) or share the [plain-text discovery index](https://easytrivia.us/llms.txt) with your agent.
 
+An agent with browser controls can host directly from chat using the regular [host console](https://easytrivia.us/host). Use **Copy chat prompt** on the AI guide to get started. Enter credentials in the host console when prompted. Agents with read-only browsing can guide you through the controls.
+
 Add `https://easytrivia.us/api/mcp` once as a Streamable HTTP MCP server. For Codex, run `codex mcp add easytrivia --url https://easytrivia.us/api/mcp`. Ask the agent to look up a game or create one. It can ask for the room code for lookup, the site password for creation, or the private room host key for taking over an existing game. An agent that creates a room receives the key and can host immediately. Use private credential inputs when supported. Clients that implement Server Card discovery can look up EasyTrivia through [its AI Catalog](https://easytrivia.us/.well-known/ai-catalog.json).
 
 ### Room-specific and local connections

@@ -1,5 +1,7 @@
 import { Header, CopyButton } from './common'
 
+const browserPrompt =
+  'Help me host an EasyTrivia game from this chat. Open https://easytrivia.us/host in your browser. Ask whether I want to create or resume a game. If I’m creating one, let me enter the site password in the browser. If I’m resuming, ask for the room code and let me enter the host key if needed. Tell me how teams can join, wait for my cue to start, and report scores as we play.'
 const starter = 'Ask for my EasyTrivia room code, then tell me the phase and scores.'
 const hostPrompt =
   'Help me create or host an EasyTrivia game. Ask for the room code or the site password as needed. Wait for two approved teams and my cue to start. Guide players through each round, report scores, and ask me to relay spoken or whiteboard answers.'
@@ -18,7 +20,20 @@ export function ConnectAi() {
           Ask an agent about your live EasyTrivia game, get help hosting, or let it run the show.
         </p>
         <section className="panel form-stack">
-          <h2>Connect once</h2>
+          <h2>Run a game from chat</h2>
+          <p>
+            Paste this prompt into a chat with browser controls. Your agent can use the host console
+            to run the game. Enter any password or host key directly in the browser when prompted.
+          </p>
+          <blockquote>{browserPrompt}</blockquote>
+          <CopyButton value={browserPrompt} text="Copy chat prompt" />
+          <p>
+            Browser controls let the agent click buttons and fill forms. An agent with read-only
+            browsing can explain the rules and guide you through the controls.
+          </p>
+        </section>
+        <section className="panel form-stack">
+          <h2>Connect with MCP</h2>
           <p>
             Add this URL as a <strong>Streamable HTTP MCP server</strong> in your agent’s settings.
           </p>

@@ -6,6 +6,10 @@
 - [Host a game](https://easytrivia.us/host): Create a room and find its MCP URL under Show controls → Game access.
 - [Project README](https://github.com/y3rsh/trivia#readme): Game rules, local setup, and client configuration.
 
+## Hosting from chat with browser controls
+
+Open https://easytrivia.us/host. Ask whether the user wants to create or resume a room. Let the user enter the site password or private room key in the host console if needed. Use the on-screen controls to run the game and report progress in chat.
+
 ## Live room MCP
 
 Connect once to https://easytrivia.us/api/mcp using Streamable HTTP. Clients implementing MCP Server Card discovery can use https://easytrivia.us/.well-known/ai-catalog.json.
