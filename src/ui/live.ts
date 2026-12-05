@@ -26,8 +26,8 @@ export const writeHost = (code: string, token: string) => {
 }
 export type TeamSession = { token: string; recovery: string; teamId: string }
 export const readTeam = (code: string): TeamSession | null => {
-  const item = localStorage.getItem(teamKey(code))
   try {
+    const item = localStorage.getItem(teamKey(code))
     return item ? (JSON.parse(item) as TeamSession) : null
   } catch {
     return null
@@ -41,7 +41,7 @@ export type Connection = 'connecting' | 'live' | 'retrying' | 'expired' | 'missi
 type TimedSnapshot = Snapshot & { receivedAt: number }
 type Pending = { id: string; command: Command }
 
-export function useRoom(code: string, token: string | null, enabled = true) {
+export function useRoom(code: string, token: string | null, enabled = true, monitor = false) {
   const [snapshot, setSnapshot] = useState<TimedSnapshot | null>(null)
   const [connection, setConnection] = useState<Connection>('connecting')
   const [error, setError] = useState('')
@@ -55,6 +55,7 @@ export function useRoom(code: string, token: string | null, enabled = true) {
     let retry: ReturnType<typeof setTimeout>
     let attempts = 0
     let lastSeen = 0
+    let lastReply = Date.now()
     let lastState: Snapshot | undefined
     const outstanding = pending.current
     const connect = () => {
@@ -63,15 +64,28 @@ export function useRoom(code: string, token: string | null, enabled = true) {
       url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
       const client = new WebSocket(url)
       socket.current = client
+      lastReply = Date.now()
       client.addEventListener('open', () =>
         client.send(JSON.stringify({ kind: 'hello', token: token ?? undefined })),
       )
       client.addEventListener('message', (event) => {
         if (stopped || client !== socket.current) return
         if (typeof event.data !== 'string') return
-        const message = JSON.parse(event.data) as ServerMessage
+        let message: ServerMessage
+        try {
+          message = JSON.parse(event.data) as ServerMessage
+        } catch {
+          reconnect()
+          return
+        }
+        if (message.kind === 'pong') {
+          lastReply = Date.now()
+          if (message.version !== lastSeen) reconnect()
+          return
+        }
         if (message.kind === 'snapshot') {
-          if (message.state.version >= lastSeen) {
+          lastReply = Date.now()
+          if (!connected.current || message.state.version >= lastSeen) {
             setSnapshot({ ...message.state, receivedAt: Date.now() })
             lastState = message.state
             lastSeen = message.state.version
@@ -121,6 +135,30 @@ export function useRoom(code: string, token: string | null, enabled = true) {
         }
       })
     }
+    const reconnect = () => {
+      const current = socket.current
+      socket.current = null
+      connected.current = false
+      setConnection('retrying')
+      current?.close()
+      clearTimeout(retry)
+      retry = setTimeout(connect, 350)
+    }
+    const checkConnection = () => {
+      const client = socket.current
+      if (
+        !client ||
+        !navigator.onLine ||
+        (client.readyState !== WebSocket.OPEN && client.readyState !== WebSocket.CONNECTING)
+      )
+        return
+      if (Date.now() - lastReply >= 9000) {
+        reconnect()
+      } else if (connected.current && client.readyState === WebSocket.OPEN) {
+        client.send(JSON.stringify({ kind: 'ping' }))
+      }
+    }
+    const heartbeat = monitor ? setInterval(checkConnection, 3000) : undefined
     const offline = () => {
       const current = socket.current
       if (
@@ -152,10 +190,11 @@ export function useRoom(code: string, token: string | null, enabled = true) {
       connected.current = false
       outstanding.clear()
       clearTimeout(retry)
+      clearInterval(heartbeat)
       socket.current?.close()
       socket.current = null
     }
-  }, [code, token, enabled])
+  }, [code, token, enabled, monitor])
 
   const send = useCallback((command: Command) => {
     const current = socket.current

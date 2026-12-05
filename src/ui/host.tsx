@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowRight,
   Clock3,
@@ -122,6 +122,13 @@ function Console({ code, token }: { code: string; token: string }) {
     )
   const connectedTeams = state.teams.filter((team) => team.connected).length
   const approved = state.teams.filter((team) => team.status === 'approved').length
+  const eligibleTeams = state.teams.filter(
+    (team) => team.status === 'approved' && (!state.solo || state.solo === team.id),
+  )
+  const respondingTeams = eligibleTeams.filter((team) =>
+    mode === 'buzz' ? state.buzzes.includes(team.id) : team.submitted || team.ready,
+  )
+
   const pending = state.teams.filter(
     (team) => team.status === 'pending' || team.transferPending,
   ).length
@@ -477,10 +484,7 @@ function Console({ code, token }: { code: string; token: string }) {
                         <h2>{mode === 'buzz' ? 'Buzzer order' : 'Team answers'}</h2>
                       </div>
                       <span className="phase-pill">
-                        {mode === 'buzz'
-                          ? state.buzzes.length
-                          : state.teams.filter((team) => team.submitted || team.ready).length}
-                        /{approved}
+                        {respondingTeams.length} / {eligibleTeams.length}
                       </span>
                     </header>
                     {mode === 'buzz' && !state.buzzes.length && (
@@ -550,24 +554,19 @@ function Console({ code, token }: { code: string; token: string }) {
                                     Incorrect
                                   </button>
                                   {mode !== 'wager' && (
-                                    <button
-                                      className="button small secondary"
-                                      onClick={() => {
-                                        const amount = prompt(
-                                          'Partial credit for ' + team.name,
-                                          String(Math.round(question.points / 2)),
-                                        )
-                                        if (amount !== null && /^\d+$/.test(amount.trim()))
-                                          send({
-                                            type: 'judge',
-                                            teamId: team.id,
-                                            verdict: 'partial',
-                                            points: Number(amount),
-                                          })
-                                      }}
-                                    >
-                                      Partial
-                                    </button>
+                                    <PartialCredit
+                                      key={question.id}
+                                      name={team.name}
+                                      maximum={question.points}
+                                      onApply={(points) =>
+                                        send({
+                                          type: 'judge',
+                                          teamId: team.id,
+                                          verdict: 'partial',
+                                          points,
+                                        })
+                                      }
+                                    />
                                   )}
                                 </>
                               )}
@@ -1026,5 +1025,85 @@ function TeamAdmin({
         <Notice>{error}</Notice>
       </div>
     </details>
+  )
+}
+
+function PartialCredit({
+  name,
+  maximum,
+  onApply,
+}: {
+  name: string
+  maximum: number
+  onApply: (points: number) => boolean
+}) {
+  const [editing, setEditing] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const restoreFocus = useRef(false)
+  useEffect(() => {
+    if (editing) input.current?.focus()
+    else if (restoreFocus.current) trigger.current?.focus()
+  }, [editing])
+  const dismiss = () => {
+    restoreFocus.current = true
+    setEditing(false)
+  }
+  if (!editing)
+    return (
+      <button
+        ref={trigger}
+        type="button"
+        className="button small secondary"
+        aria-label={'Partial credit for ' + name}
+        onClick={() => setEditing(true)}
+      >
+        Partial
+      </button>
+    )
+  return (
+    <form
+      className="form-stack"
+      aria-label={'Partial credit for ' + name}
+      onSubmit={(event) => {
+        event.preventDefault()
+        const points = input.current?.valueAsNumber
+        if (
+          points !== undefined &&
+          Number.isInteger(points) &&
+          points >= 0 &&
+          points <= maximum &&
+          onApply(points)
+        )
+          dismiss()
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          dismiss()
+        }
+      }}
+    >
+      <label>
+        Partial credit for {name}
+        <input
+          ref={input}
+          type="number"
+          min={0}
+          max={maximum}
+          step={1}
+          required
+          defaultValue={Math.round(maximum / 2)}
+        />
+      </label>
+      <div className="button-row">
+        <button type="submit" className="button small primary">
+          Apply credit
+        </button>
+        <button type="button" className="button small secondary" onClick={dismiss}>
+          Cancel
+        </button>
+      </div>
+    </form>
   )
 }

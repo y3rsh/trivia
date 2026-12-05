@@ -108,6 +108,7 @@ export const commands = z.discriminatedUnion('type', [
   z.object({ ...question, type: z.literal('wager'), value: z.number().int().min(0).max(2000000) }),
 ])
 export const incoming = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('ping') }),
   z.object({ kind: z.literal('hello'), token: z.string().max(100).optional() }),
   z.object({ kind: z.literal('command'), id: z.uuid(), command: commands }),
 ])

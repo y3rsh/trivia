@@ -190,5 +190,6 @@ export function project(game: Game, role: Role, connected: Set<string>, now: num
 export type Snapshot = ReturnType<typeof project>
 export type ServerMessage =
   | { kind: 'snapshot'; state: Snapshot }
+  | { kind: 'pong'; version: number }
   | { kind: 'ack'; id: string; ok: boolean; error?: string }
   | { kind: 'error'; error: string }

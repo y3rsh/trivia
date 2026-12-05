@@ -441,6 +441,11 @@ export class GameRoom extends DurableObject<Env> {
 
     const game = this.game
     const role = game && this.authorized(game, state)
+    if (packet.kind === 'ping') {
+      if (!game || !role) socket.close(4001, 'Access expired')
+      else this.send(socket, { kind: 'pong', version: game.version })
+      return
+    }
     if (!game || !role || role.type === 'display') {
       this.send(socket, {
         kind: 'ack',

@@ -45,6 +45,7 @@ For a music round, use `media: { "kind": "audio", "url": "/media/your-clip.mp3" 
 
 ### Recovery during a game
 
+- **Controllers** reconnect when the game stops updating. Refresh the same browser to restore the team, score, and saved answer.
 - **Host** can refresh the page in the same browser or use the room code and saved host key on another browser.
 - **Teams** can refresh and reconnect in the same browser. To change phones, copy the **Controller recovery key**, enter it under **Recover controller** on the new phone, and ask the host to approve the transfer. Approval revokes the old phone. Do not clear browser data until the key is saved.
 - **Host-added teams** can get an initial controller key from their roster entry. Give it to the team and approve the incoming controller.

@@ -144,7 +144,13 @@ function Controller({
   session: TeamSession
   reset: () => void
 }) {
-  const { snapshot: state, connection, error, send, sending } = useRoom(code, session.token)
+  const {
+    snapshot: state,
+    connection,
+    error,
+    send,
+    sending,
+  } = useRoom(code, session.token, true, true)
   const seconds = useCountdown(state)
   const self = state?.self
   const phase = state?.phase
@@ -188,6 +194,12 @@ function Controller({
           <button className="button primary" onClick={reset}>
             Back to team entry
           </button>
+        </div>
+      ) : connection === 'retrying' ? (
+        <div className="phone-state" role="status">
+          <Clock3 />
+          <h2>Reconnecting your controller</h2>
+          <p>Your team and saved answers will return when the connection is live.</p>
         </div>
       ) : !state || !self ? (
         <div className="phone-state">
