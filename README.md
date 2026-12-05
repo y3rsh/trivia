@@ -1,4 +1,4 @@
-# Trivia · Christmas Party
+# EasyTrivia · Christmas Party
 
 Run a live Christmas game show with a host laptop, a shared TV, and one phone per team. Up to 20 teams can join with a QR code or a five-character game code.
 
@@ -12,7 +12,7 @@ cp .dev.vars.example .dev.vars
 pnpm dev
 ```
 
-Open [Trivia on localhost](http://localhost:8787). Use `local-christmas-party` as the local host password if you copied the example unchanged. Wrangler runs the Worker and SQLite-backed Durable Objects locally and persists games under `.wrangler/state`.
+Open [EasyTrivia on localhost](http://localhost:8787). Use `local-christmas-party` as the local host password if you copied the example unchanged. Wrangler runs the Worker and SQLite-backed Durable Objects locally and persists games under `.wrangler/state`.
 
 1. Choose **Host a game**, keep the **Christmas Party** pack and theme, and create the game.
 2. Click **Open TV display**. Move that window to the TV or cast the tab. Use its fullscreen and sound controls once at the start.

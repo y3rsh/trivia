@@ -70,7 +70,7 @@ function Enroll({ code, onJoin }: { code: string; onJoin: (value: TeamSession) =
   return (
     <PhoneLayout
       code={code}
-      title={snapshot?.title ?? 'Trivia'}
+      title={snapshot?.title ?? 'EasyTrivia'}
       theme={snapshot?.theme ?? 'christmas'}
     >
       <div className="phone-head">
@@ -155,7 +155,11 @@ function Controller({
   }, [self?.verdict])
 
   return (
-    <PhoneLayout code={code} title={state?.title ?? 'Trivia'} theme={state?.theme ?? 'christmas'}>
+    <PhoneLayout
+      code={code}
+      title={state?.title ?? 'EasyTrivia'}
+      theme={state?.theme ?? 'christmas'}
+    >
       <div className="phone-head">
         <p className="eyebrow">
           <Gamepad2 size={16} /> Team controller

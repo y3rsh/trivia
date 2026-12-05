@@ -7,13 +7,11 @@ import { copyText, type Connection } from './live'
 
 export function Brand({ dark = false }: { dark?: boolean }) {
   return (
-    <a href="/" aria-label="Trivia home" className={'brand' + (dark ? ' brand-dark' : '')}>
+    <a href="/" aria-label="EasyTrivia home" className={'brand' + (dark ? ' brand-dark' : '')}>
       <span className="brand-mark">
         <Sparkles size={19} strokeWidth={1.85} />
       </span>
-      <span>
-        Trivia<span className="brand-period">.</span>
-      </span>
+      <span>EasyTrivia</span>
     </a>
   )
 }

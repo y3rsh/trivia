@@ -233,9 +233,6 @@ small {
   height: 35px;
   border-radius: 8px;
 }
-.brand-period {
-  color: #b77345;
-}
 .brand:not(.brand-dark) .brand-mark {
   background: #ffffff12;
 }
