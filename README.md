@@ -102,7 +102,7 @@ Every push to `main` runs the checks and deploys the verified commit to **https:
 The GitHub `production` environment supplies three secrets:
 
 - `CLOUDFLARE_ACCOUNT_ID` identifies the account that owns the active `easytrivia.us` zone.
-- `CLOUDFLARE_API_TOKEN` uses the **Edit Cloudflare Workers** template scoped to that account and zone.
+- `CLOUDFLARE_API_TOKEN` needs the **Editor** role scoped to the existing `trivia` Worker and **Zone → Workers Routes → Write** scoped to `easytrivia.us` to attach the custom domain. For a first deployment, an account owner can create a Worker named `trivia` in the dashboard before assigning the token. If CI creates the Worker itself, the token needs **Admin** at the Workers product scope for that first deployment. [Cloudflare Workers roles](https://developers.cloudflare.com/workers/authorization/workers/)
 - `HOST_PASSWORD` is the shared password for creating games. To rotate it, update the environment secret and run the deployment again.
 
 Wrangler deploys the host password with the Worker and attaches the apex custom domain. Cloudflare provisions DNS and TLS. Each game uses a separate SQLite-backed Durable Object in the same production Worker. [Cloudflare custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) · [GitHub Actions authentication](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
