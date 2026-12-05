@@ -1,7 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
-import { codePattern, commands } from '../src/engine/protocol.ts'
+import { codePattern, hostCommands } from '../src/engine/protocol.ts'
+import { hostGuide } from '../src/worker/host-guide.ts'
 
 const base = new URL(process.env.TRIVIA_URL ?? 'http://127.0.0.1:8787')
 if (!['http:', 'https:'].includes(base.protocol))
@@ -69,14 +70,24 @@ server.registerTool(
   },
   async () => response(await exchange()),
 )
-if (token)
+if (token) {
+  server.registerTool(
+    'get_host_guide',
+    {
+      description:
+        'Read the live phase and next step, player and TV links, and reference for all host actions and question modes.',
+      annotations: { readOnlyHint: true },
+    },
+    async () => response(hostGuide(await exchange(), base.origin)),
+  )
   server.registerTool(
     'send_host_command',
     {
       description:
         'Apply a host action to this game. Use a fresh UUID per action and reuse it on retry. Inspect the game state before choosing a command.',
-      inputSchema: { requestId: z.uuid(), command: commands },
+      inputSchema: { requestId: z.uuid(), command: hostCommands },
     },
     async ({ command, requestId }) => response(await exchange(command, requestId)),
   )
+}
 await server.connect(new StdioServerTransport())

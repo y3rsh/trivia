@@ -771,7 +771,8 @@ function Console({ code, token }: { code: string; token: string }) {
                   <p className="muted">
                     Add this URL as a Streamable HTTP MCP server in your agent. For host controls,
                     set the room’s host key as its private bearer token. The URL alone gives
-                    spectator access.
+                    spectator access. Once connected, ask your agent to read the host guide and run
+                    the game.
                   </p>
                   <CopyButton
                     value={new URL('/api/games/' + code + '/mcp', location.origin).href}

@@ -59,6 +59,7 @@ export function project(game: Game, role: Role, connected: Set<string>, now: num
             : null,
         alternatives: host ? current.alternatives : undefined,
         source: host ? current.source : undefined,
+        ...(host ? { scoring: current.scoring } : {}),
         editing: current.scoring.editing,
         buzzPhone: current.scoring.buzzPhone,
         whiteboardReady: current.scoring.whiteboardReady,

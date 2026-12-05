@@ -60,7 +60,7 @@ For Codex, save the room key in the environment variable `TRIVIA_HOST_KEY` and r
 codex mcp add easytrivia --url https://easytrivia.us/api/games/ROOM_CODE/mcp --bearer-token-env-var TRIVIA_HOST_KEY
 ```
 
-Ask your agent to read the room, approve waiting teams, and start the first round when you are ready. The separate local stdio connection is also available.
+A host needs the five-character room code (in the URL) and the private host key for that same room. The shared site password is used only when creating a room. Ask your agent to call `get_host_guide` for the current phase, next step, and rules for every mode. It can then use `get_game_state` and `send_host_command` to run the show from lobby to final standings. The separate local stdio connection is also available.
 
 For Codex on the host laptop, run this from the repository root with your live room code in place of `ABCDE`:
 

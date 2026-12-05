@@ -50,7 +50,7 @@ const team = { teamId: z.uuid() }
 const question = { questionId: z.string().min(1).max(50) }
 const points = z.number().int().min(-10000).max(10000)
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) })
-export const commands = z.discriminatedUnion('type', [
+export const hostCommands = z.discriminatedUnion('type', [
   empty('start'),
   empty('finish'),
   empty('next'),
@@ -67,10 +67,6 @@ export const commands = z.discriminatedUnion('type', [
   empty('pauseTimer'),
   empty('startTimer'),
   empty('lockWagers'),
-  z.object({ ...question, type: z.literal('ready') }),
-  z.object({ ...question, type: z.literal('buzz') }),
-  z.object({ ...question, type: z.literal('submit'), value: safe(160) }),
-  z.object({ ...question, type: z.literal('wager'), value: z.number().int().min(0).max(2000000) }),
   z.object({ ...question, type: z.literal('select') }),
   z.object({
     ...team,
@@ -102,6 +98,13 @@ export const commands = z.discriminatedUnion('type', [
     type: z.literal('sound'),
     sound: z.enum(['correct', 'incorrect', 'bell', 'celebrate']),
   }),
+])
+export const commands = z.discriminatedUnion('type', [
+  ...hostCommands.options,
+  z.object({ ...question, type: z.literal('ready') }),
+  z.object({ ...question, type: z.literal('buzz') }),
+  z.object({ ...question, type: z.literal('submit'), value: safe(160) }),
+  z.object({ ...question, type: z.literal('wager'), value: z.number().int().min(0).max(2000000) }),
 ])
 export const incoming = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('hello'), token: z.string().max(100).optional() }),

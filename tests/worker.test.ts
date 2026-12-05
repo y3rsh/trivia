@@ -269,7 +269,27 @@ it('connects remote MCP clients with room-scoped host controls and shared retry 
   const host = await open(room.token)
   try {
     expect((await spectator.listTools()).tools.map((t) => t.name)).toEqual(['get_game_state'])
-    expect((await host.listTools()).tools.map((t) => t.name)).toContain('send_host_command')
+    const hostTools = (await host.listTools()).tools.map((t) => t.name)
+    expect(hostTools).toEqual(expect.arrayContaining(['send_host_command', 'get_host_guide']))
+    const guide = await host.callTool({ name: 'get_host_guide' })
+    const advice = JSON.parse((guide.content as { text: string }[])[0].text) as {
+      phase: string
+      actions: Record<string, string>
+    }
+    expect(advice.phase).toBe('lobby')
+    expect(advice.actions.lockWagers).toContain('wager')
+    expect(advice.actions).not.toHaveProperty('buzz')
+    expect(
+      (
+        await host.callTool({
+          name: 'send_host_command',
+          arguments: {
+            requestId: crypto.randomUUID(),
+            command: { type: 'buzz', questionId: 'q1' },
+          },
+        })
+      ).isError,
+    ).toBe(true)
     const read = async (client: Client) => {
       const response = await client.callTool({ name: 'get_game_state' })
       const blocks = response.content as { type: string; text: string }[]
