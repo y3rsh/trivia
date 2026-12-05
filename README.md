@@ -1,6 +1,6 @@
 # EasyTrivia · Christmas Party
 
-Run a live Christmas game show with a host laptop, a shared TV, and one phone per team. Up to 20 teams can join with a QR code or a five-character game code.
+Run a live Christmas game show with a host laptop, a shared TV, and one phone per team. Up to eight teams can join with a QR code or a five-character game code.
 
 ## Run locally
 
@@ -51,6 +51,8 @@ For a music round, use `media: { "kind": "audio", "url": "/media/your-clip.mp3" 
 - **TV** can refresh at any time. It receives the current public state when it reconnects.
 
 ## Connect an agent to a live game
+
+Open the [Connect your AI guide](https://easytrivia.us/connect-ai) or share the [plain-text discovery index](https://easytrivia.us/llms.txt) with your agent.
 
 Hosts can connect an agent directly to a live game over **Streamable HTTP**. Create a room, then open **Show controls → Game access → Copy MCP URL**. The URL has the form `https://easytrivia.us/api/games/ROOM_CODE/mcp`. Paste it into a remote MCP client. For public standings and the current question, the URL alone is sufficient. To let a trusted agent run the game, choose **Show host key** and set that room key as the client's private bearer token (the `Authorization: Bearer <room key>` header). Keep the key out of URLs and prompts.
 

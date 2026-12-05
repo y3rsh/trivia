@@ -27,6 +27,18 @@ describe('game engine', () => {
     nextId = 0
   })
 
+  it('caps the roster at eight and frees a slot when a team is removed', () => {
+    for (let index = 3; index <= 8; index += 1) {
+      register(game, profile('Team ' + index), 'controller-' + index, String(index))
+    }
+    expect(() => register(game, profile('Ninth team'), 'ninth', '9')).toThrow('This room is full')
+    expect(() => run({ type: 'addTeam', profile: profile('Host team') })).toThrow(
+      'This room is full',
+    )
+    run({ type: 'removeTeam', teamId: 'a' })
+    expect(register(game, profile('Ninth team'), 'ninth', '9').status).toBe('approved')
+  })
+
   it.each([
     [false, false],
     [true, false],

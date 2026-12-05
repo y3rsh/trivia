@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { z } from 'zod'
-import { hostCommands, type Command } from '../engine/protocol'
+import { hostCommands, maxTeams, type Command } from '../engine/protocol'
 import type { Snapshot, ServerMessage } from '../engine/view'
 
 import { hostGuide } from './host-guide'
@@ -42,7 +42,10 @@ export async function serveRoomMcp(
       },
       () => ({
         content: [
-          { type: 'text', text: JSON.stringify(hostGuide(read(), new URL(request.url).origin)) },
+          {
+            type: 'text',
+            text: JSON.stringify(hostGuide(read(), new URL(request.url).origin, maxTeams)),
+          },
         ],
       }),
     )

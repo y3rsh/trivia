@@ -286,3 +286,58 @@ test('plays, pauses and restarts a Christmas song on the TV', async ({
   await expect(tv.getByTestId('tv-answer')).toContainText('Jingle Bells')
   await tvContext.close()
 })
+
+test('opens the AI connection guide from the homepage on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await page.getByRole('link', { name: 'Connect your AI' }).click()
+  await expect(page).toHaveURL(/\/connect-ai$/)
+  await expect(page.getByRole('heading', { name: 'Connect your AI' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy host prompt' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  const discovery = await page.request.get('/llms.txt')
+  expect(discovery.ok()).toBe(true)
+  expect(await discovery.text()).toContain('get_host_guide')
+})
+
+test('fits all eight teams on the TV scoreboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  const created = await page.request.post('/api/games', {
+    data: {
+      title: 'Eight teams',
+      theme: 'christmas',
+      packId: 'christmas-party',
+      password: testPassword,
+    },
+  })
+  expect(created.status()).toBe(201)
+  const { code, token } = (await created.json()) as { code: string; token: string }
+  const command = async (action: object) => {
+    const result = await page.request.post('/api/games/' + code + '/mcp', {
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/json, text/event-stream' },
+      data: {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'send_host_command',
+          arguments: { requestId: crypto.randomUUID(), command: action },
+        },
+      },
+    })
+    expect(result.ok()).toBe(true)
+    expect((await result.json()) as unknown).toMatchObject({ result: { isError: false } })
+  }
+  for (let index = 1; index <= 8; index += 1) {
+    await command({
+      type: 'addTeam',
+      profile: { name: 'Christmas Rehearsal Team ' + index, color: '#bc414e', avatar: '🎄' },
+    })
+  }
+  await command({ type: 'screen', screen: 'scores' })
+  await page.goto('/display/' + code)
+  const scores = page.locator('.stage-scores li')
+  await expect(scores).toHaveCount(8)
+  await expect(scores.last()).toBeInViewport({ ratio: 1 })
+})

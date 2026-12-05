@@ -1,5 +1,5 @@
 import type { Pack, Question } from './pack'
-import type { Command, Role, TeamProfile, Theme } from './protocol'
+import { maxTeams, type Command, type Role, type TeamProfile, type Theme } from './protocol'
 
 export type Phase =
   | 'lobby'
@@ -130,7 +130,7 @@ export function register(
   )
   failUnless(!game.registrationLocked || credential === null, 'Registration is locked')
   failUnless(
-    game.teams.filter((team) => team.status !== 'rejected').length < 20,
+    game.teams.filter((team) => team.status !== 'rejected').length < maxTeams,
     'This room is full',
   )
   failUnless(

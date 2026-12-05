@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+export const maxTeams = 8
 export const themeSchema = z.enum(['christmas', 'classic'])
 export type Theme = z.infer<typeof themeSchema>
 export const codePattern = /^[A-HJ-NP-Z2-9]{5}$/

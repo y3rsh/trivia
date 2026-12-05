@@ -11,3 +11,5 @@ Trivia is a single Cloudflare Worker with static React assets and a SQLite-backe
 - Run `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm test:e2e` for changes to engine, transport, packs, or UI. Exercise Cloudflare-dependent behavior in local Wrangler.
 - Update the README when changing commands or deployment and the architecture notes when changing persistence, authorization, or the protocol.
 - Use `.dev.vars` for local credentials and Cloudflare secrets in production. Avoid logging or committing credentials, answers submitted by players, or private pack exports.
+
+- For every game change, apply the [maintain-easytrivia-guides skill](.agents/skills/maintain-easytrivia-guides/SKILL.md). Check the README, architecture, Connect your AI page, public discovery guide, and MCP instructions for affected behavior.

@@ -46,7 +46,7 @@ Browser requests use the same origin. Socket clients send `hello` with an option
 
 ## Frontends and content
 
-The host console uses the same snapshot stream as the TV and controller, with additional answers, scoring details, and team management controls. The TV uses presentation overlays controlled by the host. Sound and fullscreen can require an initial gesture in the TV browser. Team controls change with the round and interaction mode. Registration supports up to 20 teams and one active controller per team.
+The host console uses the same snapshot stream as the TV and controller, with additional answers, scoring details, and team management controls. The TV uses presentation overlays controlled by the host. Sound and fullscreen can require an initial gesture in the TV browser. Team controls change with the round and interaction mode. Registration supports up to eight active or pending teams and one active controller per team.
 
 The built-in Christmas and family packs use the same versioned schema as imports. Mode configuration travels with each question. Sequential and category-board navigation share the question lifecycle. The Classic theme uses the same components and changes the shared tokens.
 

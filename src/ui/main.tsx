@@ -4,6 +4,7 @@ import '@fontsource/dm-serif-display/400.css'
 import '@fontsource/dm-serif-display/400-italic.css'
 import './style.css'
 import { codePattern } from '../engine/protocol'
+import { ConnectAi } from './connect-ai'
 import { Display } from './display'
 import { Home, HostSetup } from './home'
 import { Host } from './host'
@@ -13,7 +14,9 @@ const [, role, rawCode] = location.pathname.split('/')
 const code = rawCode?.toUpperCase() ?? ''
 const valid = codePattern.test(code)
 const page =
-  role === 'host' ? (
+  role === 'connect-ai' ? (
+    <ConnectAi />
+  ) : role === 'host' ? (
     valid ? (
       <Host code={code} />
     ) : (

@@ -778,6 +778,9 @@ function Console({ code, token }: { code: string; token: string }) {
                     value={new URL('/api/games/' + code + '/mcp', location.origin).href}
                     text="Copy MCP URL"
                   />
+                  <a className="text-link" href="/connect-ai" target="_blank" rel="noreferrer">
+                    AI connection guide
+                  </a>
                   <button className="button secondary" onClick={() => setExpandKey(!expandKey)}>
                     <KeyRound size={17} /> {expandKey ? 'Hide' : 'Show'} host key
                   </button>

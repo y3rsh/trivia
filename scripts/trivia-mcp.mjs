@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
-import { codePattern, hostCommands } from '../src/engine/protocol.ts'
+import { codePattern, hostCommands, maxTeams } from '../src/engine/protocol.ts'
 import { hostGuide } from '../src/worker/host-guide.ts'
 
 const base = new URL(process.env.TRIVIA_URL ?? 'http://127.0.0.1:8787')
@@ -78,7 +78,7 @@ if (token) {
         'Read the live phase and next step, player and TV links, and reference for all host actions and question modes.',
       annotations: { readOnlyHint: true },
     },
-    async () => response(hostGuide(await exchange(), base.origin)),
+    async () => response(hostGuide(await exchange(), base.origin, maxTeams)),
   )
   server.registerTool(
     'send_host_command',

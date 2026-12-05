@@ -11,7 +11,7 @@ import {
   Sparkles,
   UsersRound,
 } from 'lucide-react'
-import { codePattern, type Theme } from '../engine/protocol'
+import { codePattern, maxTeams, type Theme } from '../engine/protocol'
 import { type Pack, packSchema } from '../engine/pack'
 import { BackHome, Header, Notice } from './common'
 import { api, writeHost } from './live'
@@ -38,8 +38,8 @@ export function Home() {
   return (
     <div className="home">
       <Header>
-        <a className="header-how" href="#how">
-          How to play
+        <a className="button small outline" href="/connect-ai">
+          Connect your AI
         </a>
         <a className="button small outline" href="/host">
           Host a game <ArrowUpRight size={16} />
@@ -117,7 +117,7 @@ export function Home() {
               <h2>Get the party started.</h2>
             </div>
             <p>
-              <UsersRound size={18} /> 2–20 teams
+              <UsersRound size={18} /> 2–{maxTeams} teams
             </p>
           </div>
           <div className="how-grid">

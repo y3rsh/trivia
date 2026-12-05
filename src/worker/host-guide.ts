@@ -81,9 +81,10 @@ const modes = {
     'Collect wagers before revealing the prompt. After play, grade submissions correct or incorrect, then revealWager once per approved team. Complete every reveal before advancing.',
 } satisfies Record<Mode, string>
 
-export function hostGuide(state: Snapshot, origin: string) {
+export function hostGuide(state: Snapshot, origin: string, teamLimit: number) {
   return {
     room: state.code,
+    teamLimit,
     joinUrl: new URL('/play/' + state.code, origin).href,
     displayUrl: new URL('/display/' + state.code, origin).href,
     phase: state.phase,
