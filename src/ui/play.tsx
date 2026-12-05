@@ -144,7 +144,7 @@ function Controller({
   session: TeamSession
   reset: () => void
 }) {
-  const { snapshot: state, connection, error, send } = useRoom(code, session.token)
+  const { snapshot: state, connection, error, send, sending } = useRoom(code, session.token)
   const seconds = useCountdown(state)
   const self = state?.self
   const phase = state?.phase
@@ -216,7 +216,12 @@ function Controller({
             {state.timer.deadline && <Timer seconds={seconds} deadline={state.timer.deadline} />}
           </div>
           <fieldset disabled={!live} className="workspace">
-            <Controls key={state.question?.id ?? phase} state={state} send={send} error={error} />
+            <Controls
+              key={state.question?.id ?? phase}
+              state={state}
+              send={send}
+              sending={sending}
+            />
           </fieldset>
           <details className="phone-recovery">
             <summary>
@@ -232,20 +237,15 @@ function Controller({
   )
 }
 
-function Controls({ state, send, error }: { state: Snapshot; send: Send; error: string }) {
+function Controls({ state, send, sending }: { state: Snapshot; send: Send; sending: boolean }) {
   const [answer, setAnswer] = useState('')
   const [wager, setWager] = useState('')
-  const [sending, setSending] = useState(false)
   const { phase, question, self } = state
   const myId = self?.id
   const actor = state.teams.find((team) => team.id === state.activeBuzzer)
-  useEffect(() => {
-    if (error || phase !== 'open' || self?.submitted || self?.ready) setSending(false)
-  }, [error, phase, self?.submitted, self?.ready])
   const submit = (value: string) => {
     if (!question || !value.trim() || sending) return
     if (send({ type: 'submit', questionId: question.id, value: value.trim() })) {
-      setSending(true)
       navigator.vibrate?.(35)
     }
   }
@@ -395,7 +395,6 @@ function Controls({ state, send, error }: { state: Snapshot; send: Send; error: 
           onClick={() => {
             if (send({ type: 'buzz', questionId: question.id })) {
               navigator.vibrate?.(70)
-              setSending(true)
             }
           }}
         >
@@ -422,7 +421,7 @@ function Controls({ state, send, error }: { state: Snapshot; send: Send; error: 
             className="button primary"
             disabled={self?.ready || sending}
             onClick={() => {
-              if (send({ type: 'ready', questionId: question.id })) setSending(true)
+              send({ type: 'ready', questionId: question.id })
             }}
           >
             {self?.ready ? 'You’re ready' : 'Mark our team ready'} <CheckCircle2 size={18} />

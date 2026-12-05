@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { testPack, testPassword } from './fixture'
@@ -41,11 +42,9 @@ test('plays a whole show across laptop, TV and two phones', async ({
   })
   await host.getByRole('link', { name: 'Host a game' }).click()
   await host.getByLabel('Question pack').selectOption('import')
-  await host.getByLabel('Pack file').setInputFiles({
-    name: 'pack.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(testPack)),
-  })
+  const packPath = testInfo.outputPath('pack.json')
+  await writeFile(packPath, JSON.stringify(testPack))
+  await host.getByLabel('Pack file').setInputFiles(packPath)
   await host.getByLabel('Host password').fill(testPassword)
   await click(host, 'Create game')
   await expect(host.getByRole('heading', { name: 'Get your teams ready' })).toBeVisible()

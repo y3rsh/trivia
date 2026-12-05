@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "trivia",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "easytrivia.us", "custom_domain": true }],
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-04",
   "assets": {

@@ -4,7 +4,7 @@ Run a live Christmas game show with a host laptop, a shared TV, and one phone pe
 
 ## Run locally
 
-You need Node.js 24 and pnpm 10.
+Use Node.js 26.14.0 and pnpm 12.26.0. With nvm, run `nvm install` in this directory to select the pinned Node version. If you need pnpm for that Node installation, run `npm install --global pnpm@12.26.0`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -58,7 +58,7 @@ For Codex on the host laptop, run this from the repository root with your live r
 codex mcp add trivia --env TRIVIA_GAME_CODE=ABCDE -- node "$PWD/scripts/trivia-mcp.mjs"
 ```
 
-For other clients, configure this project’s Node.js 24 stdio MCP server in your agent. Replace the path and game code with your own. The server connects to the running room on each tool call.
+For other clients, configure this project’s Node.js 26 stdio MCP server in your agent. Replace the path and game code with your own. The server connects to the running room on each tool call.
 
 ```json
 {
@@ -91,23 +91,21 @@ pnpm build
 pnpm exec wrangler deploy --dry-run --outdir .wrangler/deploy-preview
 ```
 
+`pnpm lint` runs Oxlint correctness checks and type-aware TypeScript rules. Any warning fails the check in local development and CI. `pnpm typecheck` runs the strict TypeScript compiler checks.
+
 `pnpm test` builds the site and runs both Vitest suites. The integration test starts local Wrangler, checks authorization and simultaneous WebSocket commands, and restarts the runtime to verify persisted scores, submissions, credentials, and command receipts. The Playwright suite uses independent host, TV, and phone contexts and keeps traces and screenshots on failure.
 
 ## Deploy to Cloudflare
 
-Create or sign in to a Cloudflare account that has Workers enabled. This project uses one Worker with Static Assets and a SQLite-backed Durable Object class. The migration in `wrangler.jsonc` provisions the class on the first deployment. There is no external database to set up.
+Every push to `main` runs the checks and deploys the verified commit to **https://easytrivia.us**. Pull requests run verification only. To retry a release, run **Deploy to Cloudflare** from the Actions tab on `main`.
 
-```sh
-pnpm exec wrangler login
-pnpm deploy
-pnpm exec wrangler secret put HOST_PASSWORD
-```
+The GitHub `production` environment supplies three secrets:
 
-Enter a new high-entropy host password when prompted. Open the HTTPS URL printed by Wrangler after setting the secret. Treat the host password and each room’s host key as private. Store the host password in Cloudflare Secrets. [Cloudflare secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).
+- `CLOUDFLARE_ACCOUNT_ID` identifies the account that owns the active `easytrivia.us` zone.
+- `CLOUDFLARE_API_TOKEN` uses the **Edit Cloudflare Workers** template scoped to that account and zone.
+- `HOST_PASSWORD` is the shared password for creating games. To rotate it, update the environment secret and run the deployment again.
 
-For a custom hostname, select the Worker in **Workers & Pages → Settings → Domains & Routes → Add → Custom Domain**. Use a subdomain in an active Cloudflare zone, such as `trivia.example.com`. Open the game and TV display on that hostname so the invitation QR code uses the same origin. [Cloudflare custom domains documentation](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
-
-For GitHub Actions, add `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` to the repository’s `production` environment. Provision `HOST_PASSWORD` directly on the Worker. Run **Deploy to Cloudflare** manually from `main`. It runs the checks before deploying. [Cloudflare GitHub Actions documentation](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/).
+Wrangler deploys the host password with the Worker and attaches the apex custom domain. Cloudflare provisions DNS and TLS. Each game uses a separate SQLite-backed Durable Object in the same production Worker. [Cloudflare custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) · [GitHub Actions authentication](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 
 Cloudflare Workers Free supports SQLite-backed Durable Objects. Each room has one authoritative object. WebSocket hibernation and local countdown rendering reduce active runtime usage. Account quotas are shared with other Workers and can interrupt a game if reached. Rehearse on the target account and network before the event. [Cloudflare Durable Objects pricing and limits](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 

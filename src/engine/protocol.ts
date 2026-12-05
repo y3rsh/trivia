@@ -34,7 +34,7 @@ const safe = (max: number) =>
     .min(1)
     .max(max)
     .refine((value) =>
-      [...value].every((char) => {
+      value.split('').every((char) => {
         const code = char.charCodeAt(0)
         return code >= 32 && code !== 127
       }),

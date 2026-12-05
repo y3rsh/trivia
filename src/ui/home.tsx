@@ -173,7 +173,9 @@ export function HostSetup({ requestedCode }: { requestedCode?: string }) {
   useEffect(() => {
     api<PackSummary[]>('packs')
       .then(setPacks)
-      .catch((error) => setCreateError(error.message))
+      .catch((error: unknown) =>
+        setCreateError(error instanceof Error ? error.message : 'Could not load packs'),
+      )
   }, [])
   async function create(event: FormEvent) {
     event.preventDefault()

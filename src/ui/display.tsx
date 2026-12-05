@@ -56,7 +56,8 @@ export function Display({ code }: { code: string }) {
   const activeTeam = state?.teams.find((team) => team.id === state.activeBuzzer)
   const sound = state?.sound
   const phase = state?.phase
-  const media = state?.media
+  const mediaAction = state?.media.action
+  const mediaSequence = state?.media.sequence
   const screen = state?.screen
   const url = state?.question?.media?.url
   useWakeLock(connection === 'live')
@@ -75,18 +76,25 @@ export function Display({ code }: { code: string }) {
   }, [muted, volume, url, screen])
   useEffect(() => {
     const element = player.current
-    if (!element || !media) return
-    if (media.action === 'pause') {
+    if (!element || !mediaAction) return
+    if (mediaAction === 'pause') {
       element.pause()
-      setMediaBlocked(false)
       return
     }
-    if (media.action === 'restart') element.currentTime = 0
+    if (mediaAction === 'restart') element.currentTime = 0
+    let current = true
     void element
       .play()
-      .then(() => setMediaBlocked(false))
-      .catch(() => setMediaBlocked(true))
-  }, [media?.sequence, media?.action, url, screen])
+      .then(() => {
+        if (current) setMediaBlocked(false)
+      })
+      .catch(() => {
+        if (current) setMediaBlocked(true)
+      })
+    return () => {
+      current = false
+    }
+  }, [mediaSequence, mediaAction, url, screen])
   async function toggleSound() {
     if (!muted) {
       setMuted(true)
@@ -95,7 +103,7 @@ export function Display({ code }: { code: string }) {
     try {
       if (!context.current && window.AudioContext) context.current = new AudioContext()
       await context.current?.resume()
-      if (player.current && media?.action !== 'pause') await player.current.play()
+      if (player.current && mediaAction !== 'pause') await player.current.play()
       setMediaBlocked(false)
     } catch {
       setMediaBlocked(true)
@@ -307,7 +315,7 @@ export function Display({ code }: { code: string }) {
                         aria-label={state.question.media.alt ?? 'Question video'}
                       />
                     )}
-                    {mediaBlocked && (
+                    {mediaBlocked && mediaAction !== 'pause' && (
                       <button
                         className="button small secondary"
                         onClick={() => {

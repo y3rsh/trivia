@@ -44,7 +44,8 @@ const transferSchema = z.object({ recovery: z.string().regex(secretPattern) })
 const ROOM_KEY = 'room'
 
 async function readJson(request: Request, limit: number) {
-  const reader = request.body?.getReader()
+  const stream: ReadableStream<Uint8Array> | null = request.body
+  const reader = stream?.getReader()
   if (!reader) throw new Error('Expected a JSON request body')
   const decoder = new TextDecoder()
   let bytes = 0
@@ -196,7 +197,7 @@ export class GameRoom extends DurableObject<Env> {
         : this.ctx.storage.setAlarm(game.timer.deadline),
     )
   }
-  async alarm() {
+  override async alarm() {
     const game = this.game
     if (!game || game.timer.deadline === null) return
     if (!expireTimer(game, Date.now())) {
@@ -207,7 +208,7 @@ export class GameRoom extends DurableObject<Env> {
     this.broadcast(game)
   }
 
-  async fetch(request: Request) {
+  override async fetch(request: Request) {
     const path = new URL(request.url).pathname.split('/').at(-1)
     if (!this.game) return failure('Game not found. Check the code and try again.', 404)
     if (path === 'status' && request.method === 'GET') return json({ exists: true })
@@ -285,7 +286,7 @@ export class GameRoom extends DurableObject<Env> {
     return failure('Unknown game endpoint', 404)
   }
 
-  async webSocketMessage(socket: WebSocket, message: string | ArrayBuffer) {
+  override async webSocketMessage(socket: WebSocket, message: string | ArrayBuffer) {
     const state = this.attachment(socket)
     if (!state || typeof message !== 'string' || message.length > 4096) {
       socket.close(1008, 'Invalid message')
@@ -407,7 +408,7 @@ export class GameRoom extends DurableObject<Env> {
     this.send(socket, receipt)
   }
 
-  webSocketClose(socket: WebSocket, code: number) {
+  override webSocketClose(socket: WebSocket, code: number) {
     if (socket.readyState !== WebSocket.CLOSED && code !== 1006)
       socket.close(code === 1005 ? 1000 : code)
     const game = this.game

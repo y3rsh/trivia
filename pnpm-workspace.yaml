@@ -1,3 +1,8 @@
-onlyBuiltDependencies:
-  - esbuild
-  - workerd
+allowBuilds:
+  esbuild: true
+  workerd: true
+# These exact releases were already locked before the pnpm 12 migration.
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-types@5.20261203.1'
+  - jose@6.3.0
+  - tapable@2.3.5

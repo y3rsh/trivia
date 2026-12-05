@@ -13,7 +13,7 @@ const physical = interfaces.filter((entry) =>
 const candidates = physical.length ? physical : interfaces
 const address =
   process.env.TRIVIA_LAN_IP ??
-  candidates.find((entry) => /^192\.168\./.test(entry.address))?.address ??
+  candidates.find((entry) => entry.address.startsWith('192.168.'))?.address ??
   candidates[0]?.address
 if (address && !interfaces.some((entry) => entry.address === address))
   throw new Error('TRIVIA_LAN_IP must match a local IPv4 interface.')

@@ -38,12 +38,14 @@ export const writeTeam = (code: string, session: TeamSession | null) => {
   else localStorage.removeItem(teamKey(code))
 }
 export type Connection = 'connecting' | 'live' | 'retrying' | 'expired' | 'missing'
+type TimedSnapshot = Snapshot & { receivedAt: number }
 type Pending = { id: string; command: Command }
 
 export function useRoom(code: string, token: string | null, enabled = true) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
+  const [snapshot, setSnapshot] = useState<TimedSnapshot | null>(null)
   const [connection, setConnection] = useState<Connection>('connecting')
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
   const socket = useRef<WebSocket | null>(null)
   const connected = useRef(false)
   const pending = useRef(new Map<string, Pending>())
@@ -66,10 +68,11 @@ export function useRoom(code: string, token: string | null, enabled = true) {
       )
       client.addEventListener('message', (event) => {
         if (stopped || client !== socket.current) return
+        if (typeof event.data !== 'string') return
         const message = JSON.parse(event.data) as ServerMessage
         if (message.kind === 'snapshot') {
           if (message.state.version >= lastSeen) {
-            setSnapshot(message.state)
+            setSnapshot({ ...message.state, receivedAt: Date.now() })
             lastState = message.state
             lastSeen = message.state.version
           }
@@ -83,6 +86,7 @@ export function useRoom(code: string, token: string | null, enabled = true) {
         } else if (message.kind === 'ack') {
           const command = outstanding.get(message.id)?.command
           outstanding.delete(message.id)
+          setSending(outstanding.size > 0)
           const lostRace =
             command?.type === 'buzz' &&
             lastState?.question?.id === command.questionId &&
@@ -95,6 +99,7 @@ export function useRoom(code: string, token: string | null, enabled = true) {
         connected.current = false
         if (event.code === 4001 || event.code === 4002) {
           outstanding.clear()
+          setSending(false)
           setConnection('expired')
           setError(event.reason || 'Access expired')
           return
@@ -162,10 +167,11 @@ export function useRoom(code: string, token: string | null, enabled = true) {
     const id = crypto.randomUUID ? crypto.randomUUID() : uuid()
     const item = { id, command }
     pending.current.set(id, item)
+    setSending(true)
     current.send(JSON.stringify({ kind: 'command', ...item }))
     return true
   }, [])
-  return { snapshot, connection, error, setError, send }
+  return { snapshot, connection, error, setError, send, sending }
 }
 
 function uuid() {
@@ -182,12 +188,8 @@ function uuid() {
   ].join('-')
 }
 
-export function useCountdown(state: Snapshot | null) {
+export function useCountdown(state: TimedSnapshot | null) {
   const [now, setNow] = useState(Date.now)
-  const offset = useRef(0)
-  useEffect(() => {
-    if (state) offset.current = state.serverTime - Date.now()
-  }, [state])
   const deadline = state?.timer.deadline
   useEffect(() => {
     if (!deadline) return
@@ -197,7 +199,12 @@ export function useCountdown(state: Snapshot | null) {
     return () => clearInterval(handle)
   }, [deadline])
   return Math.ceil(
-    Math.max(0, deadline ? deadline - now - offset.current : (state?.timer.remaining ?? 0)) / 1000,
+    Math.max(
+      0,
+      deadline
+        ? deadline - state.serverTime - Math.max(0, now - state.receivedAt)
+        : (state?.timer.remaining ?? 0),
+    ) / 1000,
   )
 }
 
