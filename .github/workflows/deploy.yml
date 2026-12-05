@@ -30,7 +30,6 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
       - name: Deploy Worker and host password
         shell: bash
         run: |
@@ -42,7 +41,7 @@ jobs:
           secrets_file=$(mktemp "$RUNNER_TEMP/trivia-secrets.XXXXXX")
           trap 'rm -f "$secrets_file"' EXIT
           node -e 'process.stdout.write(JSON.stringify({HOST_PASSWORD: process.env.HOST_PASSWORD}))' > "$secrets_file"
-          pnpm exec wrangler deploy --secrets-file "$secrets_file"
+          pnpm run deploy --secrets-file "$secrets_file"
         env:
           HOST_PASSWORD: ${{ secrets.HOST_PASSWORD }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

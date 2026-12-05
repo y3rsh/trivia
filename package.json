@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "pnpm build && node scripts/dev.mjs",
     "build": "vite build",
-    "deploy": "pnpm build && wrangler deploy",
+    "deploy": "pnpm build && wrangler deploy --domain easytrivia.us",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings .",
     "format": "prettier --write .",
