@@ -15,8 +15,8 @@ export const hostActions = {
   grant:
     'On the board, let an approved team pick by teamId, or pass null to return selection to the host.',
   reveal:
-    'Show the selected prompt. Check the new phase because autoBuzzers can open buzz questions immediately.',
-  open: 'Accept responses after reveal, after locking, or after judging the active buzzer incorrect. Check remaining eligible buzzers.',
+    'Show the prompt, open responses or buzzers and start the countdown together. Do not follow with open or startTimer.',
+  open: 'Reopen responses after locking, or after judging the active buzzer incorrect. Check remaining eligible buzzers.',
   close: 'Lock responses and stop the timer from question, open or buzzed.',
   answer:
     'Reveal the solution and mark the question used. Choice and closest responses are scored automatically.',
@@ -31,7 +31,7 @@ export const hostActions = {
   revealWager:
     'In answer, reveal and settle one approved team’s wager by teamId. Judge its submitted answer first.',
   judge:
-    'Grade a team in buzzed, locked or answer. Use correct, incorrect or partial. Optional points apply only to partial credit, up to question.points. A new judgment replaces the previous one.',
+    'Grade a team in buzzed, locked or answer. Use correct, incorrect or partial. Optional points apply only to partial credit, up to question.points. A new judgment replaces the previous one. The TV holds judged points until answer unless you show scores.',
   adjust:
     'Apply a nonzero signed points correction to a team. Supply a short reason for the ledger.',
   undo: 'Reverse a score entry using its ledger eventId, or omit it to reverse the latest eligible score. Game progression is unaffected.',
@@ -42,7 +42,6 @@ export const hostActions = {
   registration: 'Set locked to control whether new teams may join.',
   approvalRequired: 'Set enabled to control whether new phone teams need host approval.',
   transfer: 'Approve or reject a pending controller transfer. Look for teams[].transferPending.',
-  revealSetting: 'Set autoBuzzers or autoTimer for future question reveals.',
   screen:
     'Set the TV view to game, scores, intermission or welcome. Switch back to game to show the question.',
   media: 'Play, pause or restart the active question’s media on the TV after reveal.',
@@ -55,9 +54,8 @@ const phases = {
   board: 'Wait for a granted team to pick, or select an unused question from round.questions.',
   wager:
     'Ask teams to place wagers on their phones. Read responses[].wager, then lockWagers when ready.',
-  selected: 'The question is staged. Use reveal when the room is ready.',
-  question:
-    'Read the revealed prompt. Use open for responses and startTimer if desired and not already running.',
+  selected: 'The question is staged. Use reveal when ready for timed responses.',
+  question: 'For a legacy room paused here, use open and startTimer if the countdown is stopped.',
   open: 'Give players time. Re-read state for buzzes, submissions, ready signals or timer expiry. Use close when ready to grade.',
   buzzed:
     'Read activeBuzzer and hear or read its answer. Judge that team, then reopen after an incorrect answer if another team is eligible, or reveal the answer.',

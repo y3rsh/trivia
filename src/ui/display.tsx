@@ -122,11 +122,6 @@ export function Display({ code }: { code: string }) {
   return (
     <ThemeFrame theme={state?.theme ?? 'christmas'} className="tv">
       <Snow />
-      <div className="stage-lights" aria-hidden="true">
-        {Array.from({ length: 17 }, (_, i) => (
-          <i key={i} />
-        ))}
-      </div>
       <header className="tv-header">
         <Brand />
         <div className="tv-tools">
@@ -155,6 +150,16 @@ export function Display({ code }: { code: string }) {
           </button>
         </div>
       </header>
+      <section
+        className={'tv-scores' + (state?.question ? ' compact' : '')}
+        aria-label="Team scores"
+      >
+        {state?.teams.length ? (
+          <Scores teams={state.teams} />
+        ) : (
+          state && <span>Waiting for teams to join…</span>
+        )}
+      </section>
       {fullscreenError && (
         <p role="status" className="tv-system">
           Fullscreen is unavailable in this browser.
@@ -179,22 +184,6 @@ export function Display({ code }: { code: string }) {
             <h1>{state.title}</h1>
             <p>Grab one phone per team and scan to join.</p>
             <JoinBadge code={code} />
-          </div>
-          <div className="tv-lobby-roster">
-            <h2>Teams in the room</h2>
-            <div className="lobby-roster">
-              {state.teams.map((team) => (
-                <div
-                  className="lobby-team"
-                  key={team.id}
-                  style={{ '--team': team.color } as React.CSSProperties}
-                >
-                  <span aria-hidden="true">{team.avatar}</span>
-                  <strong>{team.name}</strong>
-                </div>
-              ))}
-            </div>
-            {!state.teams.length && <p>Waiting for teams to join…</p>}
             <p className="tv-waiting">
               <span /> {state.registrationLocked ? 'Registration locked' : 'Waiting for the host'}
             </p>
@@ -248,8 +237,13 @@ export function Display({ code }: { code: string }) {
             <span>
               {state.question.mode === 'wager' ? 'Final wager' : state.question.points + ' points'}
             </span>
-            {state.timer.deadline && <Timer seconds={seconds} deadline={state.timer.deadline} />}
+            {phase === 'open' && <Timer seconds={seconds} deadline={state.timer.deadline} />}
           </div>
+          {phase === 'open' && (
+            <div className="tv-countdown" aria-hidden="true">
+              <div style={{ transform: `scaleX(${seconds / state.question.seconds})` }} />
+            </div>
+          )}
           {phase === 'wager' ? (
             <div className="tv-question-center">
               <div className="tv-emblem">

@@ -10,6 +10,11 @@ export function project(game: Game, role: Role, connected: Set<string>, now: num
   const revealed = game.phase === 'answer'
   const promptVisible =
     host || ['question', 'open', 'buzzed', 'locked', 'answer'].includes(game.phase)
+  // Keep the TV standings stable during grading, including on reconnect.
+  const holdJudgments =
+    role.type === 'display' &&
+    game.screen !== 'scores' &&
+    ['buzzed', 'locked', 'open'].includes(game.phase)
   const roster = game.teams.filter((team) =>
     host ? team.status !== 'rejected' : team.status === 'approved',
   )
@@ -19,7 +24,7 @@ export function project(game: Game, role: Role, connected: Set<string>, now: num
     avatar: team.avatar,
     color: team.color,
     status: team.status,
-    score: score(game, team.id),
+    score: score(game, team.id) - (holdJudgments ? (game.verdicts[team.id]?.points ?? 0) : 0),
     connected: connected.has(team.id),
     submitted: Boolean(game.submitted[team.id]),
     ready: game.ready.includes(team.id),
@@ -156,7 +161,6 @@ export function project(game: Game, role: Role, connected: Set<string>, now: num
     granted: game.granted,
     registrationLocked: game.registrationLocked,
     approvalRequired: game.approvalRequired,
-    ...(host ? { autoBuzzers: game.autoBuzzers ?? false, autoTimer: game.autoTimer ?? false } : {}),
     answersVisible: game.answersVisible,
     responses,
     distribution,

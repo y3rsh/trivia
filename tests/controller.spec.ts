@@ -141,7 +141,6 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     await host.getByLabel('Allow a team to choose').selectOption({ label: 'Jingle Bots' })
     await button(b, 'Movies for 100, bonus').click()
     await command({ type: 'reveal' })
-    await command({ type: 'open' })
     await expect(a.getByText('Another team is playing this one.')).toBeVisible()
     await expect(a.getByLabel('Team answer')).toHaveCount(0)
     const responseCount = host.locator('.submissions .phase-pill')
@@ -152,9 +151,7 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     await command({ type: 'next' })
     await command({ type: 'next' })
     await command({ type: 'reveal' })
-    await command({ type: 'open' })
     await expect(responseCount).toHaveText('0 / 2')
-    await command({ type: 'startTimer' })
     await a.getByRole('button', { name: /North Pole/ }).click()
     await b.getByRole('button', { name: /North Pole/ }).click()
     await expect(responseCount).toHaveText('2 / 2')
@@ -164,12 +161,8 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     await command({ type: 'answer' })
     await command({ type: 'next' })
     await command({ type: 'next' })
-    await command({ type: 'reveal' })
-    await expect(
-      a.getByText('Watch the TV. The host will open your controls shortly'),
-    ).toBeVisible()
     dropSnapshotsOn = connections
-    await command({ type: 'open' })
+    await command({ type: 'reveal' })
     await expect(b.getByLabel('Team answer')).toBeVisible()
     await expect(a.getByRole('heading', { name: 'Reconnecting your controller' })).toBeVisible()
     await expect(a.getByLabel('Team answer')).toBeVisible()

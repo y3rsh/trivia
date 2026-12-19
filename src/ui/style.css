@@ -1254,28 +1254,96 @@ kbd {
 }
 
 .tv {
+  --stage-panel: color-mix(in srgb, var(--deep) 85%, transparent);
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
   padding: 1.8vh 3.4vw;
   color: var(--cream);
-  background:
-    radial-gradient(ellipse at 70% 20%, #37604d 0%, transparent 58%),
-    radial-gradient(ellipse at 16% 70%, #204839, transparent 65%), var(--deep);
-}
-.tv[data-theme='classic'] {
   background: radial-gradient(ellipse at 70% 20%, #4e4275, transparent 63%), var(--deep);
 }
-.tv::before {
-  content: '';
-  position: absolute;
-  inset: 0.7rem;
-  z-index: -1;
-  border: 1px solid #edc57c55;
-  border-radius: 16px;
-  pointer-events: none;
+.tv[data-theme='christmas'] {
+  --deep: #06183c;
+  --forest: #16386c;
+  --pale: #e0efff;
+  --gold: #ffdc93;
+  background:
+    linear-gradient(#04133366, transparent 25%, transparent 76%, #031334a8 97%),
+    url('/winter-village.jpg') center / cover,
+    var(--deep);
+}
+.tv-scores {
+  z-index: 1;
+  margin: 1.3vh auto 0;
+  width: 100%;
+  text-align: center;
+  color: var(--pale);
+  font-weight: 700;
+  font-size: clamp(1rem, 1.32vw, 1.6rem);
+}
+.tv-scores ol {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55vw;
+}
+.tv-scores .score-list li {
+  flex: 1 1 22%;
+  max-width: 22em;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  font-size: inherit;
+  text-align: left;
+  padding: 0.38em 0.7em;
+  border: 1px solid #c9e5ff52;
+  border-left: 0.24em solid var(--team);
+  background: linear-gradient(125deg, #ffffff12, transparent), var(--stage-panel);
+  box-shadow: 0 4px 18px #05143238;
+}
+.tv-scores .score-rank {
+  display: none;
+}
+.tv-scores .score-team {
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.tv-scores strong {
+  color: var(--gold);
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+}
+.tv-scores.compact li {
+  padding-block: 0.12em;
+}
+.tv-scores.compact {
+  font-size: clamp(0.9rem, 1.18vw, 1.45rem);
+}
+.tv-scores:has(li:nth-child(5)) li {
+  max-width: 24.5%;
+}
+@media (max-width: 900px) {
+  .tv-scores .score-list li {
+    flex-basis: 45%;
+    max-width: 49%;
+  }
+}
+.tv-countdown {
+  height: 0.52vh;
+  background: #ffffff30;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.tv-countdown div {
+  height: 100%;
+  background: var(--gold);
+  transition: transform 1s linear;
+  transform-origin: left;
+}
+.tv-question:has(.urgent) .tv-countdown div {
+  background: #ff9099;
 }
 .tv-header,
 .tv-footer {
@@ -1326,7 +1394,7 @@ kbd {
   z-index: 1;
 }
 .tv-footer {
-  border-top: 1px solid #edc57c43;
+  text-shadow: 0 2px 5px var(--deep);
   color: var(--pale);
   font-size: clamp(0.76rem, 1.28vw, 1.08rem);
 }
@@ -1338,6 +1406,10 @@ kbd {
 }
 .tv-content {
   width: min(100%, 1550px);
+  text-shadow:
+    0 3px 12px var(--deep),
+    0 1px 3px var(--deep);
+  text-wrap: balance;
   margin: auto;
   padding: 2.1vh 1.5vw;
   animation: enter 0.38s ease-out both;
@@ -1370,11 +1442,17 @@ kbd {
   font-size: clamp(0.95rem, 2vw, 2.05rem);
   line-height: 1.3;
 }
-.tv-lobby {
+.tv-lobby-info {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(1rem, 4vw, 6rem);
-  align-items: center;
+  justify-items: center;
+  text-align: center;
+  text-wrap: balance;
+}
+.tv-lobby-info .tv-waiting {
+  margin-top: 1rem;
+  background: var(--stage-panel);
+  border-radius: 2em;
+  padding: 0.45em 1em;
 }
 .tv-lobby-info > h1 {
   margin: 0.5rem 0 0.65rem;
@@ -1394,6 +1472,9 @@ kbd {
   height: auto;
 }
 .tv .join-badge {
+  text-shadow: none;
+  text-align: left;
+  box-shadow: 0 12px 36px #01112d55;
   padding: 0.6rem 1.2rem 0.6rem 0.65rem;
 }
 .tv .join-code {
@@ -1402,40 +1483,7 @@ kbd {
 .tv .join-badge span {
   font-size: clamp(0.69rem, 1.4vw, 1.6rem);
 }
-.tv-lobby-roster {
-  background: #1028208f;
-  border: 1px solid #edc57c50;
-  border-radius: 15px;
-  padding: clamp(1rem, 2.35vw, 2.2rem);
-  display: grid;
-  gap: 0.7rem;
-  align-content: start;
-}
-.lobby-roster {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
-}
-.lobby-team {
-  display: flex;
-  align-items: center;
-  gap: 0.36rem;
-  border: 1px solid #ffffff32;
-  border-left: 4px solid var(--team);
-  padding: clamp(0.4rem, 0.75vw, 0.85rem);
-  border-radius: 7px;
-  background: #fff1;
-  font-size: clamp(0.9rem, 1.65vw, 2rem);
-  font-weight: 730;
-  line-height: 1.14;
-  overflow-wrap: anywhere;
-  animation: enter 0.3s ease both;
-  min-width: 0;
-}
-.lobby-team span {
-  flex: none;
-}
-.tv .tv-waiting {
+.tv p.tv-waiting {
   display: flex;
   align-items: center;
   gap: 0.43rem;
@@ -1480,25 +1528,36 @@ kbd {
   height: 50%;
 }
 .tv-board .board-scroll {
-  width: min(100%, 1150px);
+  width: min(100%, 1280px);
   margin: 0.4rem auto;
 }
 .tv-board .board-column h3 {
-  background: #112f29;
+  background: var(--stage-panel);
   border: 1px solid #edc57c61;
   font-size: clamp(0.8rem, 1.68vw, 1.6rem);
   min-height: 6vh;
 }
 .tv-board .board-column button {
-  background: #ecc781;
-  font-size: clamp(1rem, 2.25vw, 2.25rem);
+  background: linear-gradient(160deg, var(--forest), var(--deep));
+  border: 1px solid #d3e7ff59;
+  box-shadow: inset 0 2px #ffffff12;
+  color: var(--gold);
+  font-size: clamp(1rem, 2.25vw, 2.6rem);
   min-height: 6vh;
 }
 .tv-board h1 {
-  font-size: clamp(2.5rem, 5.5vw, 6.5rem);
+  font-size: clamp(2rem, 6.5vh, 5rem);
 }
 .tv-question {
   display: grid;
+  width: min(100%, 1450px);
+  background:
+    linear-gradient(160deg, #ffffff08, transparent),
+    color-mix(in srgb, var(--deep) 74%, transparent);
+  border: 1px solid #c9e5ff40;
+  border-radius: 1.5rem;
+  padding: 2.8vh 2.4vw;
+  box-shadow: 0 14px 55px #03103144;
   gap: 0.95rem;
 }
 .tv-question-meta,
@@ -1513,12 +1572,14 @@ kbd {
   font-weight: 770;
 }
 .tv-question-meta > span {
-  background: #0e2c24;
+  background: var(--stage-panel);
   border: 1px solid #f3d08b63;
   border-radius: 8px;
   padding: 0.32rem 0.63rem;
 }
 .tv-question-meta .timer {
+  font-size: 1.45em;
+  line-height: 1;
   margin-left: auto;
   color: #fff2d6;
 }
@@ -1710,8 +1771,19 @@ kbd {
   border-radius: 8px;
 }
 .stage-scores li {
+  background: var(--stage-panel);
   font-size: clamp(1.15rem, 2.1vw, 2.6rem);
   padding: clamp(0.55rem, 1.05vw, 1.05rem);
+}
+@media (min-width: 900px) {
+  .stage-scores:has(li:nth-child(5)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1vh;
+  }
+  .stage-scores:has(li:nth-child(5)) li {
+    font-size: min(1.8vw, 3vh);
+    padding: 0.3em 0.55em;
+  }
 }
 .stage-scores .team-avatar {
   width: 1.65em;
@@ -1923,9 +1995,7 @@ kbd {
   .tv {
     padding: 0.75rem;
   }
-  .tv::before {
-    inset: 0.3rem;
-  }
+
   .tv-tools {
     gap: 0.3rem;
   }
@@ -1936,15 +2006,8 @@ kbd {
   .tv-tools button svg {
     width: 16px;
   }
-  .tv-lobby {
-    grid-template-columns: 1fr;
-    gap: 1.1rem;
-  }
   .tv-content {
     padding-block: 1rem;
-  }
-  .tv-lobby-roster {
-    padding: 0.7rem;
   }
 }
 @media (max-width: 360px) {
@@ -1972,36 +2035,6 @@ kbd {
   }
 }
 
-.stage-lights {
-  position: absolute;
-  inset: 2px 6vw auto;
-  display: flex;
-  justify-content: space-between;
-  color: #f1c279;
-  pointer-events: none;
-}
-.stage-lights i {
-  width: 3px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 13px 1px currentColor;
-  opacity: 0.67;
-}
-.stage-lights i:nth-child(3n) {
-  color: #d16666;
-}
-.stage-lights i:nth-child(4n) {
-  color: #a7d1ba;
-}
-[data-theme='classic'] .stage-lights {
-  display: none;
-}
-.lobby-team strong {
-  min-width: 0;
-  font-weight: 730;
-}
-
 .source-link {
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -2017,20 +2050,6 @@ kbd {
 }
 .stage-verdict.partial {
   color: var(--gold);
-}
-
-.form-stack label.reveal-setting {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  cursor: pointer;
-  min-height: 44px;
-}
-.form-stack .reveal-setting input {
-  width: 1.25rem;
-  height: 1.25rem;
-  min-height: 0;
-  accent-color: var(--forest);
 }
 
 .ledger-list li {

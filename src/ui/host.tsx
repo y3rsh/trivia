@@ -344,6 +344,9 @@ function Console({ code, token }: { code: string; token: string }) {
                           )}
                         </div>
                       </div>
+                      {phase === 'selected' && (
+                        <p>Revealing opens responses and starts the timer.</p>
+                      )}
                       <div className="button-row game-actions">
                         {phase === 'wager' && (
                           <button className="button primary" onClick={sendType(send, 'lockWagers')}>
@@ -698,25 +701,6 @@ function Console({ code, token }: { code: string; token: string }) {
           {section === 'controls' && (
             <div className="host-grid">
               <section className="panel form-stack">
-                <h2>On question reveal</h2>
-                {(
-                  [
-                    ['autoBuzzers', 'Enable buzzers for buzzer questions'],
-                    ['autoTimer', 'Start the question timer'],
-                  ] as const
-                ).map(([setting, label]) => (
-                  <label key={setting} className="reveal-setting">
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      checked={Boolean(state[setting])}
-                      onChange={(event) =>
-                        send({ type: 'revealSetting', setting, enabled: event.target.checked })
-                      }
-                    />
-                    {label}
-                  </label>
-                ))}
                 <h2>Presentation controls</h2>
                 <div className="button-row">
                   {(['game', 'scores', 'intermission', 'welcome'] as const).map((screen) => (

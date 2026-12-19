@@ -63,9 +63,9 @@ export function ConnectAi() {
             provides them.
           </p>
           <p>
-            A host agent can approve teams, reveal questions, open responses, manage the timer,
-            judge answers, adjust scores, and announce the standings. Relay spoken answers and
-            physical whiteboard responses if the agent cannot see or hear them.
+            A host agent can approve teams, judge answers, adjust scores, and announce the
+            standings. Revealing a question opens responses and starts the timer immediately. Relay
+            spoken answers and physical whiteboard responses if the agent cannot see or hear them.
           </p>
           <blockquote>{hostPrompt}</blockquote>
           <CopyButton value={hostPrompt} text="Copy host prompt" />

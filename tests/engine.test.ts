@@ -18,7 +18,6 @@ describe('game engine', () => {
     run({ type: 'submit', questionId, value }, role)
   const open = () => {
     run({ type: 'reveal' })
-    run({ type: 'open' })
   }
   beforeEach(() => {
     game = makeGame('ABCDE', 'Party', 'christmas', packSchema.parse(testPack), 'host-hash')
@@ -39,23 +38,40 @@ describe('game engine', () => {
     expect(register(game, profile('Ninth team'), 'ninth', '9').status).toBe('approved')
   })
 
-  it.each([
-    [false, false],
-    [true, false],
-    [false, true],
-    [true, true],
-  ])('reveals with autoBuzzers=%s and autoTimer=%s', (buzzers, timer) => {
-    run({ type: 'revealSetting', setting: 'autoBuzzers', enabled: buzzers })
-    run({ type: 'revealSetting', setting: 'autoTimer', enabled: timer })
+  it('plays Christmas Jeopardy as one buzzer board through final standings', () => {
+    game.pack = packs.find((pack) => pack.id === 'christmas-jeopardy')!
+    run({ type: 'start' })
+    run({ type: 'next' })
+    const board = game.pack.rounds[0]
+    expect(board.questions).toHaveLength(25)
+    for (const question of board.questions) {
+      expect(game.phase).toBe('board')
+      expect(question.options).toBeUndefined()
+      run({ type: 'select', questionId: question.id })
+      run({ type: 'reveal' })
+      expect(game.timer.deadline).toBe(100 + question.seconds * 1000)
+      run({ type: 'buzz', questionId: question.id }, teamA)
+      run({ type: 'judge', teamId: 'a', verdict: 'correct' })
+      run({ type: 'answer' })
+      run({ type: 'next' })
+    }
+    expect(game.phase).toBe('finished')
+  })
+
+  it('opens timed responses on every reveal', () => {
+    expect(
+      commands.safeParse({ type: 'revealSetting', setting: 'autoTimer', enabled: false }).success,
+    ).toBe(false)
     run({ type: 'start' })
     run({ type: 'next' })
     run({ type: 'reveal' }, host, 1000)
-    expect(game.phase).toBe(buzzers ? 'open' : 'question')
-    expect(game.timer.deadline).toBe(timer ? 6000 : null)
-    expect(expireTimer(game, 6000)).toBe(timer)
-    run({ type: 'skip' })
-    run({ type: 'reveal' })
-    expect(game.phase).toBe('question')
+    expect(game.phase).toBe('open')
+    expect(game.timer.deadline).toBe(6000)
+    expect(expireTimer(game, 6000)).toBe(true)
+    run({ type: 'skip' }, host, 6100)
+    run({ type: 'reveal' }, host, 6200)
+    expect(game.phase).toBe('open')
+    expect(game.timer.deadline).toBe(16200)
   })
   it('requires explicit transitions, a live buzzer, and a valid timer deadline', () => {
     expect(() => run({ type: 'open' })).toThrow()
@@ -63,8 +79,7 @@ describe('game engine', () => {
     run({ type: 'next' })
     expect(game.phase).toBe('selected')
     expect(project(game, { type: 'display' }, new Set(), 100).question?.prompt).toBeNull()
-    open()
-    run({ type: 'startTimer' }, host, 1000)
+    run({ type: 'reveal' }, host, 1000)
     expect(game.timer.deadline).toBe(6000)
     run({ type: 'pauseTimer' }, host, 3000)
     expect(game.timer).toEqual({ deadline: null, remaining: 3000 })
@@ -83,6 +98,13 @@ describe('game engine', () => {
     run({ type: 'buzz', questionId: 'buzz' }, teamA)
     run({ type: 'judge', teamId: 'a', verdict: 'correct' })
     expect(score(game, 'a')).toBe(100)
+    const total = (role: Role) =>
+      project(game, role, new Set(), 100).teams.find((team) => team.id === 'a')?.score
+    expect(total(host)).toBe(100)
+    expect(total(teamA)).toBe(100)
+    expect(total({ type: 'display' })).toBe(0)
+    run({ type: 'answer' })
+    expect(total({ type: 'display' })).toBe(100)
   })
 
   it('isolates submissions and unrevealed answers by role', () => {

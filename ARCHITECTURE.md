@@ -21,7 +21,7 @@ Room codes resolve to one `GameRoom` instance. The Worker validates creation, ge
 
 `src/engine/game.ts` defines game phases and rules. The room executes validated commands synchronously after authentication. For each accepted command, state and its acknowledgment commit in one transaction before broadcasting. A repeated command ID receives the original receipt. The scoring ledger records signed deltas and reversals and is the source of team scores. Buzzer order follows server command arrival.
 
-The host-only `revealSetting` command persists independent automatic buzzer and timer settings per room. Both default to off. The reveal command applies both settings in the same state transition.
+`reveal` moves directly from `selected` to `open` and sets the deadline from server time and the question duration in the same transaction. Old room preferences are ignored. The `question` phase remains readable for rooms saved before this change.
 
 A timer stores a deadline or a paused remaining duration. A Durable Object alarm closes submissions and broadcasts the change. Command handling also checks for expiration before applying a new action, including if the runtime receives a command before the alarm runs. Browsers render countdowns from a snapshot and a server clock offset.
 
@@ -42,13 +42,13 @@ A timer stores a deadline or a paused remaining duration. A Durable Object alarm
 
 Browser requests use the same origin. Socket clients send `hello` with an optional token. A tokenless client is a presentation viewer. Authenticated clients receive acknowledgments for commands keyed by a UUID. Clients replay commands that lost their acknowledgment after reconnect. The Worker hashes random access and recovery tokens before storing them. A transfer updates the active controller credential at approval and disconnects the old controller. Attachments preserve role and credential metadata across WebSocket hibernation. [Cloudflare WebSocket hibernation documentation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/).
 
-`src/engine/view.ts` creates a separate snapshot for each role. Correct answers stay on the server until the appropriate reveal. In a final wager, each team’s result becomes public only at its reveal. Question pack JSON ships with the Worker. The browser bundle contains the pack schema and built-in pack summaries come from an API.
+`src/engine/view.ts` creates a separate snapshot for each role. While grading, the display projection subtracts current judgment points before sorting teams until the answer is revealed, except on the explicit scores screen. Host and team projections use the ledger totals throughout. Correct answers stay on the server until the appropriate reveal. In a final wager, each team’s result becomes public only at its reveal. Question pack JSON ships with the Worker. The browser bundle contains the pack schema and built-in pack summaries come from an API.
 
 ## Frontends and content
 
 The host console uses the same snapshot stream as the TV and controller, with additional answers, scoring details, and team management controls. The TV uses presentation overlays controlled by the host. Sound and fullscreen can require an initial gesture in the TV browser. Team controls change with the round and interaction mode. Registration supports up to eight active or pending teams and one active controller per team.
 
-The built-in Christmas and family packs use the same versioned schema as imports. Mode configuration travels with each question. Sequential and category-board navigation share the question lifecycle. The Classic theme uses the same components and changes the shared tokens.
+The built-in Christmas and family packs use the same versioned schema as imports. The Worker builds Christmas Jeopardy from the Christmas Party board, converting all 25 questions to buzzer mode and removing choices. Mode configuration travels with each question. Sequential and category-board navigation share the question lifecycle. The Classic theme uses the same components and changes the shared tokens.
 
 ## Operating assumptions
 

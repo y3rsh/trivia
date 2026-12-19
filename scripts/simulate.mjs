@@ -142,7 +142,6 @@ try {
   await hostSend('start')
   await hostSend('next')
   await hostSend('reveal')
-  await hostSend('open')
   const buzz = { type: 'buzz', questionId: 'buzzer' }
   const receipts = await Promise.all([first.send(buzz), second.send(buzz)])
   if (receipts.filter((receipt) => receipt.ok).length !== 1)
@@ -152,7 +151,6 @@ try {
   await hostSend('answer')
   await hostSend('next')
   await hostSend('reveal')
-  await hostSend('open')
   first.close()
   first = await connect(code, elves.token)
   await Promise.all([
@@ -170,7 +168,6 @@ try {
   await second.send({ type: 'wager', questionId: 'final', value: 0 })
   await hostSend('lockWagers')
   await hostSend('reveal')
-  await hostSend('open')
   await Promise.all([
     first.send({ type: 'submit', questionId: 'final', value: 'Charles Dickens' }),
     second.send({ type: 'submit', questionId: 'final', value: 'Jane Austen' }),

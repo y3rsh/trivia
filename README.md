@@ -17,12 +17,12 @@ Open [EasyTrivia on localhost](http://localhost:8787). Use `local-christmas-part
 1. Choose **Host a game**, keep the **Christmas Party** pack and theme, and create the game.
 2. Click **Open TV display**. Move that window to the TV or cast the tab. Use its fullscreen and sound controls once at the start.
 3. Ask teams to scan the QR code or enter the game code. Use **Teams** to add, rename, approve, or remove teams and change scores.
-4. Start with at least two approved teams. Reveal each question, open its controls, and judge or reveal answers as prompted. Start the timer when the room is ready.
+4. Start with at least two approved teams. Choose **Reveal question** when everyone is ready. This opens submissions or buzzers and starts the countdown together. You can still pause, reset or close early.
 5. Use **Show controls → Show host key** to save the private key if you need to resume from a different browser.
 
-In **Show controls → On question reveal**, enable either automatic buzzers for buzzer questions or automatic timer starts, or both. Each setting applies to future reveals in that game.
+The TV keeps team scores at the top. Judging updates the host console and controllers immediately. The TV waits for **Reveal answer** to include those points. **Show on TV** displays current totals early. Final wagers settle one team at a time.
 
-The Christmas pack includes 62 questions across six rounds. For a shorter party, pick questions from the host’s dropdown or the category board and use **End round** between rounds. Leave time for the final wager. Bring whiteboards or paper for the physical round. Use the TV’s **Enable sound** button before the music round. If a browser blocks a clip, select **Enable playback** on the TV.
+The Christmas Party pack includes 62 questions across six rounds. For a shorter party, pick questions from the host’s dropdown or the category board and use **End round** between rounds. Leave time for the final wager. Bring whiteboards or paper for the physical round. Use the TV’s **Enable sound** button before the music round. If a browser blocks a clip, select **Enable playback** on the TV.
 
 ### Rehearse on several devices
 
@@ -35,6 +35,7 @@ Run `pnpm simulate` in a second terminal to create two scripted teams, race the 
 ## Packs, scoring and themes
 
 - **Christmas Party** uses first to buzz, private text, multiple choice, closest answer, whiteboard, multimedia, a category board with a hidden solo bonus, and a final wager.
+- **Christmas Jeopardy** is a single board of 25 questions from Christmas Party. Pick a category and point value, buzz in and answer aloud. The game ends after the board with no wager round.
 - **Family Trivia** is a small editable example. Create a game with it, go to **Show controls → Export question pack**, edit the JSON, and import it during setup.
 - Select **Classic Game Show** to use the neutral theme. The theme controls the TV and team controller independently of the selected pack.
 - Choose **Show controls → Scoring ledger** to reverse an individual award. **Teams → Undo last scoring action** reverses the most recent active award. The ledger retains both the original and its reversal.

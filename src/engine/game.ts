@@ -45,8 +45,6 @@ export type Game = {
   used: string[]
   teams: Team[]
   registrationLocked: boolean
-  autoBuzzers?: boolean
-  autoTimer?: boolean
   approvalRequired: boolean
   granted: string | null
   solo: string | null
@@ -442,8 +440,8 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
       break
     case 'reveal':
       inPhase('selected')
-      setPhase(game, game.autoBuzzers && getQuestion().mode === 'buzz' ? 'open' : 'question')
-      if (game.autoTimer) game.timer.deadline = now + game.timer.remaining
+      setPhase(game, 'open')
+      game.timer.deadline = now + game.timer.remaining
       break
     case 'open': {
       inPhase('question', 'locked', 'buzzed')
@@ -607,9 +605,6 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
       break
     case 'registration':
       game.registrationLocked = command.locked
-      break
-    case 'revealSetting':
-      game[command.setting] = command.enabled
       break
     case 'approvalRequired':
       game.approvalRequired = command.enabled

@@ -81,11 +81,6 @@ export const hostCommands = z.discriminatedUnion('type', [
   z.object({ ...team, type: z.literal('editTeam'), name: safe(32), color: z.enum(colors) }),
   z.object({ type: z.literal('addTeam'), profile: teamSchema }),
   z.object({ type: z.literal('registration'), locked: z.boolean() }),
-  z.object({
-    type: z.literal('revealSetting'),
-    setting: z.enum(['autoBuzzers', 'autoTimer']),
-    enabled: z.boolean(),
-  }),
   z.object({ type: z.literal('approvalRequired'), enabled: z.boolean() }),
   z.object({ type: z.literal('grant'), teamId: z.uuid().nullable() }),
   z.object({ ...team, type: z.literal('revealWager') }),

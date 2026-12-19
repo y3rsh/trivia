@@ -67,10 +67,8 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await expect(tv.getByRole('heading', { name: 'Next question coming up' })).toBeVisible()
   await expect(tv.getByText('Name the boy from Home Alone.')).toHaveCount(0)
   await click(host, 'Reveal question')
-  await click(host, 'Enable buzzers')
   await expect(a.page.getByRole('button', { name: 'BUZZ' })).toBeEnabled()
   await checkAccessibility(a.page)
-  await click(host, 'Start timer')
   await expect(b.page.getByRole('button', { name: 'BUZZ' })).toBeEnabled()
   await testInfo.attach('phone-buzzer', {
     body: await a.page.screenshot(),
@@ -93,12 +91,15 @@ test('plays a whole show across laptop, TV and two phones', async ({
   const winnerPhone = winner === 'The Elves' ? a.page : b.page
   await expect(winnerPhone.locator('.controller-identity')).toContainText('100')
   await expect(tv.getByText('Kevin', { exact: true })).toHaveCount(0)
+  const leader = tv.locator('.tv-scores li').filter({ hasText: winner })
+  await expect(leader.locator('strong')).toHaveText('0')
   await click(host, 'Show on TV')
   await expect(tv.getByRole('heading', { name: 'The scoreboard' })).toBeVisible()
   await expect(tv.locator('.stage-scores li').filter({ hasText: winner })).toContainText('100')
   await click(host, 'Return to game')
   await click(host, 'Reveal answer')
   await expect(tv.getByTestId('tv-answer')).toContainText('Kevin')
+  await expect(leader.locator('strong')).toHaveText('100')
   await testInfo.attach('host-console', {
     body: await host.screenshot({ fullPage: true }),
     contentType: 'image/png',
@@ -112,7 +113,6 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await expect(ledgerEntry.getByText('Name the boy from Home Alone.')).toBeVisible()
   await expect(ledgerEntry.getByText('Kevin', { exact: true })).toBeVisible()
   await click(host, 'Game')
-  await click(host, 'Open submissions')
   await a.page.getByLabel('Team answer').fill('Max the dog')
   await click(a.page, 'Submit answer')
   await b.page.getByLabel('Team answer').fill('Snowball')
@@ -144,7 +144,6 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await expect(b.page.getByRole('button', { name: 'Holiday food for 200' })).toHaveCount(0)
   await click(a.page, 'Holiday food for 200')
   await click(host, 'Reveal question')
-  await click(host, 'Open submissions')
   await a.page.getByRole('button', { name: /Eggnog/ }).click()
   await b.page.getByRole('button', { name: /Lemonade/ }).click()
   await expect(host.locator('.response-row').filter({ hasText: 'The Elves' })).toContainText(
@@ -168,7 +167,6 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await expect(b.page.getByText('Wager saved · 0 points')).toBeVisible()
   await click(host, 'Lock wagers')
   await click(host, 'Reveal question')
-  await click(host, 'Open submissions')
   await a.page.getByLabel('Team answer').fill('Charles Dickens')
   await b.page.getByLabel('Team answer').fill('Jane Austen')
   await click(a.page, 'Submit answer')
@@ -260,12 +258,7 @@ test('plays, pauses and restarts a Christmas song on the TV', async ({
     host.getByRole('heading', { name: 'Name That Christmas Song', exact: true }),
   ).toBeVisible()
   await click(host, 'Show controls')
-  await host.getByRole('switch', { name: 'Enable buzzers for buzzer questions' }).click()
-  await expect(
-    host.getByRole('switch', { name: 'Enable buzzers for buzzer questions' }),
-  ).toBeChecked()
-  await host.getByRole('switch', { name: 'Start the question timer' }).click()
-  await expect(host.getByRole('switch', { name: 'Start the question timer' })).toBeChecked()
+  await expect(host.getByRole('switch', { name: 'Start the question timer' })).toHaveCount(0)
   await host.reload()
   await click(host, 'Load first question')
   await click(host, 'Reveal question')
@@ -302,13 +295,15 @@ test('opens the AI connection guide from the homepage on a phone', async ({ page
   expect(await discovery.text()).toContain('get_host_guide')
 })
 
-test('fits all eight teams on the TV scoreboard', async ({ page }) => {
+test('fits eight teams on the TV scoreboard, Christmas board and question', async ({
+  page,
+}, testInfo) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   const created = await page.request.post('/api/games', {
     data: {
       title: 'Eight teams',
       theme: 'christmas',
-      packId: 'christmas-party',
+      packId: 'christmas-jeopardy',
       password: testPassword,
     },
   })
@@ -341,4 +336,21 @@ test('fits all eight teams on the TV scoreboard', async ({ page }) => {
   const scores = page.locator('.stage-scores li')
   await expect(scores).toHaveCount(8)
   await expect(scores.last()).toBeInViewport({ ratio: 1 })
+  await command({ type: 'start' })
+  await command({ type: 'board' })
+  await expect(page.locator('.tv-board button')).toHaveCount(25)
+  const strip = page.locator('.tv-scores li')
+  await expect(strip).toHaveCount(8)
+  await expect(strip.last()).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.tv-footer')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('main')).toHaveCSS('opacity', '1')
+  await testInfo.attach('tv-board', { body: await page.screenshot(), contentType: 'image/png' })
+  await command({ type: 'select', questionId: 'board-13' })
+  await command({ type: 'reveal' })
+  await expect(page.getByText('Buzzers are open')).toBeVisible()
+  await expect(page.locator('.timer')).toBeVisible()
+  await expect(strip.last()).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.tv-footer')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('main')).toHaveCSS('opacity', '1')
+  await testInfo.attach('tv-question', { body: await page.screenshot(), contentType: 'image/png' })
 })

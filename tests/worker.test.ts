@@ -144,8 +144,6 @@ it('runs multiplayer on workerd with isolation, idempotency, transfer and restar
     expect((await host.send({ type: 'next' })).ok).toBe(true)
     expect(tv.state.question?.prompt).toBeNull()
     await host.send({ type: 'reveal' })
-    await host.send({ type: 'open' })
-    await host.send({ type: 'startTimer' })
     expect(host.state.timer.deadline).not.toBeNull()
     const buzz = { type: 'buzz', questionId: 'buzz' } as const
     const results = await Promise.all([one.send(buzz), two.send(buzz)])
@@ -161,7 +159,6 @@ it('runs multiplayer on workerd with isolation, idempotency, transfer and restar
     await host.send({ type: 'answer' })
     await host.send({ type: 'next' })
     await host.send({ type: 'reveal' })
-    await host.send({ type: 'open' })
     expect(
       (await one.send({ type: 'submit', questionId: 'text', value: 'some private answer' })).ok,
     ).toBe(true)
@@ -231,8 +228,6 @@ it('closes submissions on the authoritative alarm without a client command', asy
     await host.send({ type: 'start' })
     await host.send({ type: 'next' })
     await host.send({ type: 'reveal' })
-    await host.send({ type: 'open' })
-    await host.send({ type: 'startTimer' })
     expect(host.state.timer.deadline).not.toBeNull()
     await vi.waitFor(() => expect(phone.state.phase).toBe('locked'), {
       timeout: 8000,
@@ -277,6 +272,8 @@ it('connects remote MCP clients with room-scoped host controls and shared retry 
       actions: Record<string, string>
     }
     expect(advice.phase).toBe('lobby')
+    expect(advice.actions).not.toHaveProperty('revealSetting')
+    expect(advice.actions.reveal).toContain('start the countdown')
     expect(advice.actions.lockWagers).toContain('wager')
     expect(advice.actions).not.toHaveProperty('buzz')
     expect(

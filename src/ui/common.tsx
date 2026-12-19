@@ -181,6 +181,8 @@ export function Scores({ teams, stage = false }: { teams: Snapshot['teams']; sta
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const positions = new Map<string, DOMRect>()
     for (const [id, row] of rows.current) {
+      // Measure the destination even when another snapshot arrives mid-move.
+      for (const animation of row.getAnimations()) animation.cancel()
       const position = row.getBoundingClientRect()
       const before = previous.current.get(id)
       positions.set(id, position)
