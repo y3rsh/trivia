@@ -88,9 +88,30 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     let dropSnapshotsOn = 0
     let dropAllOn = 0
     let connections = 0
-    await a.routeWebSocket('**/socket', (route) => {
-      const upstream = route.connectToServer()
+    const reconnecting = a.getByRole('heading', { name: 'Reconnecting your controller' })
+    let allowReconnect: Promise<void> | undefined
+    const interruptController = async (loss: 'snapshots' | 'all', advance: () => Promise<void>) => {
+      const original = connections
+      if (loss === 'snapshots') dropSnapshotsOn = original
+      else dropAllOn = original
+      // Keep the replacement socket pending so polling cannot miss the brief retry screen.
+      let resume!: () => void
+      allowReconnect = new Promise<void>((resolve) => {
+        resume = resolve
+      })
+      try {
+        await advance()
+        await expect(reconnecting).toBeVisible({ timeout: loss === 'all' ? 15000 : 5000 })
+      } finally {
+        resume()
+        allowReconnect = undefined
+      }
+      await expect.poll(() => connections).toBeGreaterThan(original)
+    }
+    await a.routeWebSocket('**/socket', async (route) => {
       const connection = ++connections
+      if (allowReconnect) await allowReconnect
+      const upstream = route.connectToServer()
       upstream.onMessage((message) => {
         if (connection === dropAllOn) return
         if (connection === dropSnapshotsOn && String(message).includes('"kind":"snapshot"')) return
@@ -161,12 +182,11 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     await command({ type: 'answer' })
     await command({ type: 'next' })
     await command({ type: 'next' })
-    dropSnapshotsOn = connections
-    await command({ type: 'reveal' })
-    await expect(b.getByLabel('Team answer')).toBeVisible()
-    await expect(a.getByRole('heading', { name: 'Reconnecting your controller' })).toBeVisible()
+    await interruptController('snapshots', async () => {
+      await command({ type: 'reveal' })
+      await expect(b.getByLabel('Team answer')).toBeVisible()
+    })
     await expect(a.getByLabel('Team answer')).toBeVisible()
-    expect(connections).toBeGreaterThan(dropSnapshotsOn)
     await answer(a, 'North Pole')
     await answer(b, 'North Pole')
     await a.reload()
@@ -195,15 +215,12 @@ test('controllers recover after a missed update across bonus, timed choice, and 
         await expect(score).toContainText('137')
       }
     }
-    dropAllOn = connections
-    await command({ type: 'answer' })
-    await command({ type: 'next' })
-    await expect(b.getByText('Round 4 of 4')).toBeVisible()
-    await expect(a.getByRole('heading', { name: 'Reconnecting your controller' })).toBeVisible({
-      timeout: 15000,
+    await interruptController('all', async () => {
+      await command({ type: 'answer' })
+      await command({ type: 'next' })
+      await expect(b.getByText('Round 4 of 4')).toBeVisible()
     })
     await expect(a.getByText('Round 4 of 4')).toBeVisible()
-    expect(connections).toBeGreaterThan(dropAllOn)
     await command({ type: 'finish' })
     for (const page of [a, b])
       await expect(page.getByRole('heading', { name: 'Game complete' })).toBeVisible()
