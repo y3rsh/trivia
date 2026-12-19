@@ -16,29 +16,7 @@ import { modeNames } from '../engine/pack'
 import type { Snapshot } from '../engine/view'
 import { Board, Brand, JoinBadge, Scores, Snow, Status, ThemeFrame, Timer } from './common'
 import { useCountdown, useRoom, useWakeLock } from './live'
-
-const tunes = {
-  correct: [523, 659, 784],
-  incorrect: [330, 247],
-  bell: [880, 1175],
-  celebrate: [392, 523, 659, 784, 1047],
-}
-function playCue(context: AudioContext, name: keyof typeof tunes, volume: number) {
-  if (volume === 0) return
-  for (const [index, frequency] of tunes[name].entries()) {
-    const note = context.createOscillator()
-    const gain = context.createGain()
-    const start = context.currentTime + index * 0.105
-    note.type = 'sine'
-    note.frequency.value = frequency
-    gain.gain.setValueAtTime(0, start)
-    gain.gain.linearRampToValueAtTime(volume * 0.17, start + 0.018)
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.27)
-    note.connect(gain).connect(context.destination)
-    note.start(start)
-    note.stop(start + 0.28)
-  }
-}
+import { playCue } from './sound'
 
 export function Display({ code }: { code: string }) {
   const { snapshot: state, connection } = useRoom(code, null)

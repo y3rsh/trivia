@@ -13,7 +13,7 @@ import {
   UsersRound,
   Volume2,
 } from 'lucide-react'
-import { colors, type Command } from '../engine/protocol'
+import { colors, soundCues, type Command } from '../engine/protocol'
 import { modeNames } from '../engine/pack'
 import type { Snapshot } from '../engine/view'
 import { Board, CopyButton, Header, JoinBadge, Notice, Status, ThemeFrame, Timer } from './common'
@@ -718,7 +718,7 @@ function Console({ code, token }: { code: string; token: string }) {
                 </div>
                 <h3>Sound cues</h3>
                 <div className="button-row">
-                  {(['bell', 'correct', 'incorrect', 'celebrate'] as const).map((sound) => (
+                  {soundCues.map((sound) => (
                     <button
                       key={sound}
                       className="button secondary small capitalize"

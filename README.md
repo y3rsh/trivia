@@ -15,7 +15,7 @@ pnpm dev
 Open [EasyTrivia on localhost](http://localhost:8787). Use `local-christmas-party` as the local host password if you copied the example unchanged. Wrangler runs the Worker and SQLite-backed Durable Objects locally and persists games under `.wrangler/state`.
 
 1. Choose **Host a game**, keep the **Christmas Party** pack and theme, and create the game.
-2. Click **Open TV display**. Move that window to the TV or cast the tab. Use its fullscreen and sound controls once at the start.
+2. Click **Open TV display**. Move that window to the TV or cast the tab. Click **Enable sound** on the TV once per page load. Use **Show controls → Sound cues** on the host to test the volume. The first accepted buzz plays a chirp, a correct call plays a double chime, and a miss plays a low buzzer. Final wager cues wait for each team’s reveal.
 3. Ask teams to scan the QR code or enter the game code. Use **Teams** to add, rename, approve, or remove teams and change scores.
 4. Start with at least two approved teams. Choose **Reveal question** when everyone is ready. This opens submissions or buzzers and starts the countdown together. You can still pause, reset or close early.
 5. Use **Show controls → Show host key** to save the private key if you need to resume from a different browser.

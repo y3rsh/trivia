@@ -306,10 +306,18 @@ it('connects remote MCP clients with room-scoped host controls and shared retry 
     )
     const state = await read(spectator)
     expect(state.screen).toBe('scores')
+    const preview = await host.callTool({
+      name: 'send_host_command',
+      arguments: { requestId: crypto.randomUUID(), command: { type: 'sound', sound: 'buzz' } },
+    })
+    expect(preview.isError).toBe(false)
+    const afterPreview = await read(spectator)
+    expect(afterPreview.sound).toEqual({ name: 'buzz', sequence: 1 })
+    expect(afterPreview.activeBuzzer).toBeNull()
     const live = await connect(room.code, room.token)
     try {
       expect((await live.send(args.command, args.requestId)).ok).toBe(true)
-      expect((await read(host)).version).toBe(state.version)
+      expect((await read(host)).version).toBe(afterPreview.version)
     } finally {
       live.socket.close()
     }

@@ -45,7 +45,8 @@ export const hostActions = {
   screen:
     'Set the TV view to game, scores, intermission or welcome. Switch back to game to show the question.',
   media: 'Play, pause or restart the active question’s media on the TV after reveal.',
-  sound: 'Trigger a TV sound cue. The TV operator must enable sound in the browser.',
+  sound:
+    'Preview buzz, correct, incorrect, bell or celebrate after enabling sound on the TV. Accepted buzzes and judgments already play cues. Wager cues wait for revealWager.',
 } satisfies Record<z.infer<typeof hostCommands>['type'], string>
 
 const phases = {

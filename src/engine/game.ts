@@ -1,5 +1,12 @@
 import type { Pack, Question } from './pack'
-import { maxTeams, type Command, type Role, type TeamProfile, type Theme } from './protocol'
+import {
+  maxTeams,
+  type Command,
+  type Role,
+  type SoundCue,
+  type TeamProfile,
+  type Theme,
+} from './protocol'
 
 export type Phase =
   | 'lobby'
@@ -58,7 +65,7 @@ export type Game = {
   wagerReveals: string[]
   timer: { deadline: number | null; remaining: number }
   media: { action: 'play' | 'pause' | 'restart'; sequence: number }
-  sound: { name: 'correct' | 'incorrect' | 'bell' | 'celebrate'; sequence: number } | null
+  sound: { name: SoundCue; sequence: number } | null
   ledger: Ledger[]
   events: { id: string; action: string; at: number }[]
 }
@@ -300,6 +307,10 @@ function autoScore(game: Game, question: Question, action: Action) {
   }
 }
 
+function cue(game: Game, name: SoundCue) {
+  game.sound = { name, sequence: (game.sound?.sequence ?? 0) + 1 }
+}
+
 export function apply(game: Game, role: Role, command: Command, action: Action) {
   const { now, id } = action
   const inPhase = (...phases: Phase[]) =>
@@ -339,6 +350,7 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
         )
         game.buzzes.push(teamId)
         game.activeBuzzer = teamId
+        cue(game, 'buzz')
         stopTimer(game, now)
         setPhase(game, 'buzzed')
         return
@@ -489,10 +501,8 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
       if (question?.mode === 'buzz')
         failUnless(game.buzzes.includes(team.id), 'This team did not buzz')
       judge(game, getQuestion(), team.id, command.verdict, action, command.points)
-      game.sound = {
-        name: command.verdict === 'incorrect' ? 'incorrect' : 'correct',
-        sequence: (game.sound?.sequence ?? 0) + 1,
-      }
+      if (question?.mode !== 'wager')
+        cue(game, command.verdict === 'incorrect' ? 'incorrect' : 'correct')
       break
     case 'answer': {
       inPhase('question', 'open', 'buzzed', 'locked')
@@ -539,6 +549,7 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
         source: 'host',
       })
       game.wagerReveals.push(team.id)
+      cue(game, judgment?.verdict === 'correct' ? 'correct' : 'incorrect')
       break
     }
     case 'adjust':
@@ -623,7 +634,7 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
       game.media = { action: command.action, sequence: game.media.sequence + 1 }
       break
     case 'sound':
-      game.sound = { name: command.sound, sequence: (game.sound?.sequence ?? 0) + 1 }
+      cue(game, command.sound)
       break
     default:
       throw new Error('This action belongs to a team controller')

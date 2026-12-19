@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+export const soundCues = ['buzz', 'correct', 'incorrect', 'bell', 'celebrate'] as const
+export type SoundCue = (typeof soundCues)[number]
 export const maxTeams = 8
 export const themeSchema = z.enum(['christmas', 'classic'])
 export type Theme = z.infer<typeof themeSchema>
@@ -92,7 +94,7 @@ export const hostCommands = z.discriminatedUnion('type', [
   z.object({ type: z.literal('media'), action: z.enum(['play', 'pause', 'restart']) }),
   z.object({
     type: z.literal('sound'),
-    sound: z.enum(['correct', 'incorrect', 'bell', 'celebrate']),
+    sound: z.enum(soundCues),
   }),
 ])
 export const commands = z.discriminatedUnion('type', [

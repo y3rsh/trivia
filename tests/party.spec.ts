@@ -62,6 +62,14 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await checkAccessibility(host)
   await testInfo.attach('tv-lobby', { body: await tv.screenshot(), contentType: 'image/png' })
 
+  // Observe real Web Audio starts on the TV without depending on a sound device.
+  await tv.evaluate(() => {
+    OscillatorNode.prototype.start = function (when) {
+      AudioScheduledSourceNode.prototype.start.call(this, when)
+      document.body.dataset.voices = (document.body.dataset.voices ?? '') + this.type + ' '
+    }
+  })
+  await click(tv, 'Enable sound')
   await click(host, 'Start game')
   await click(host, 'Load first question')
   await expect(tv.getByRole('heading', { name: 'Next question coming up' })).toBeVisible()
@@ -83,10 +91,12 @@ test('plays a whole show across laptop, TV and two phones', async ({
   )
   const first = tv.locator('.tv-buzzer')
   await expect(first).toBeVisible()
+  await expect(tv.locator('body')).toHaveAttribute('data-voices', 'triangle sine ')
   const winner = (await first.locator('span').textContent())!
   await expect(a.page.getByRole('button', { name: 'BUZZ' })).toBeDisabled()
   await expect(b.page.getByRole('button', { name: 'BUZZ' })).toBeDisabled()
   await click(host, winner + ' correct')
+  await expect(tv.locator('body')).toHaveAttribute('data-voices', /^triangle sine (sine ){6}$/)
   await expect(host.locator('.host-score-row').filter({ hasText: winner })).toContainText('100')
   const winnerPhone = winner === 'The Elves' ? a.page : b.page
   await expect(winnerPhone.locator('.controller-identity')).toContainText('100')
