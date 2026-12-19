@@ -4,7 +4,7 @@ Run a live Christmas game show with a host laptop, a shared TV, and one phone pe
 
 ## Run locally
 
-Use Node.js 26.14.0 and pnpm 12.26.0. With nvm, run `nvm install` in this directory to select the pinned Node version. If you need pnpm for that Node installation, run `npm install --global pnpm@12.26.0`.
+Use Node.js 26.15.1 and pnpm 12.30.1. GitHub Actions also pins npm to 12.2.3. With nvm, run `nvm install` in this directory to select the pinned Node version. If you need pnpm for that Node installation, run `npm install --global pnpm@12.30.1`.
 
 ```sh
 pnpm install --frozen-lockfile
