@@ -30,9 +30,15 @@ export function playCue(context: BaseAudioContext, name: SoundCue, volume: numbe
 
   switch (name) {
     case 'buzz':
-      // A quick rising electronic chirp with a bright, ringing edge.
-      tone('triangle', 430, 0, 0.18, 0.26, 660, 0.085)
-      tone('sine', 860, 0, 0.22, 0.12, 1320, 0.08)
+      // A percussive pickup, then a brassy fifth with a ringing top edge.
+      tone('sine', 245, 0, 0.095, 0.23, 92)
+      tone('triangle', 294, 0, 0.13, 0.25, 310, 0.063)
+      tone('square', 588, 0, 0.105, 0.065, 620, 0.06)
+      tone('triangle', 440, 0.105, 0.41, 0.24, 440, 0.22)
+      tone('square', 444, 0.105, 0.36, 0.055, 444, 0.18)
+      tone('sine', 660, 0.105, 0.49, 0.125, 660, 0.16)
+      tone('sine', 1320, 0.105, 0.56, 0.085)
+      tone('sine', 880, 0.33, 0.32, 0.055)
       break
     case 'correct':
       // Two overlapping chimes with a short metallic overtone.

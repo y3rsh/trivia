@@ -62,11 +62,23 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await checkAccessibility(host)
   await testInfo.attach('tv-lobby', { body: await tv.screenshot(), contentType: 'image/png' })
 
-  // Observe real Web Audio starts on the TV without depending on a sound device.
+  // Measure each cue as a group of voices scheduled together, independent of timbre.
   await tv.evaluate(() => {
-    OscillatorNode.prototype.start = function (when) {
-      AudioScheduledSourceNode.prototype.start.call(this, when)
-      document.body.dataset.voices = (document.body.dataset.voices ?? '') + this.type + ' '
+    let recording = false
+    let end = 0
+    OscillatorNode.prototype.stop = function (when = 0) {
+      AudioScheduledSourceNode.prototype.stop.call(this, when)
+      end = Math.max(end, when)
+      if (recording) return
+      recording = true
+      const start = this.context.currentTime
+      queueMicrotask(() => {
+        const log = document.body.dataset
+        log.cueCount = String(Number(log.cueCount ?? 0) + 1)
+        log.cueDuration = String(end - start)
+        recording = false
+        end = 0
+      })
     }
   })
   await click(tv, 'Enable sound')
@@ -91,12 +103,16 @@ test('plays a whole show across laptop, TV and two phones', async ({
   )
   const first = tv.locator('.tv-buzzer')
   await expect(first).toBeVisible()
-  await expect(tv.locator('body')).toHaveAttribute('data-voices', 'triangle sine ')
+  const audioLog = tv.locator('body')
+  await expect(audioLog).toHaveAttribute('data-cue-count', '1')
+  const buzzDuration = Number(await audioLog.getAttribute('data-cue-duration'))
+  expect(buzzDuration).toBeGreaterThan(0.5)
+  expect(buzzDuration).toBeLessThan(0.8)
   const winner = (await first.locator('span').textContent())!
   await expect(a.page.getByRole('button', { name: 'BUZZ' })).toBeDisabled()
   await expect(b.page.getByRole('button', { name: 'BUZZ' })).toBeDisabled()
   await click(host, winner + ' correct')
-  await expect(tv.locator('body')).toHaveAttribute('data-voices', /^triangle sine (sine ){6}$/)
+  await expect(audioLog).toHaveAttribute('data-cue-count', '2')
   await expect(host.locator('.host-score-row').filter({ hasText: winner })).toContainText('100')
   const winnerPhone = winner === 'The Elves' ? a.page : b.page
   await expect(winnerPhone.locator('.controller-identity')).toContainText('100')
