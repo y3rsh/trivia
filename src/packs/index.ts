@@ -3,12 +3,12 @@ import christmas from './christmas.json'
 import family from './family.json'
 
 const board = christmas.rounds.find((round) => round.id === 'board')!
+const finalWager = christmas.rounds.find((round) => round.id === 'final')!
 const christmasJeopardy = packSchema.parse({
   version: 1,
   id: 'christmas-jeopardy',
   name: 'Christmas Jeopardy',
-  description:
-    'One 25-clue Christmas board. Pick a category and value, then buzz in to answer aloud.',
+  description: 'Buzz in for 25 Christmas clues, then wager points on one final question.',
   rounds: [
     {
       ...board,
@@ -19,6 +19,7 @@ const christmasJeopardy = packSchema.parse({
         options: undefined,
       })),
     },
+    finalWager,
   ],
 })
 

@@ -38,7 +38,7 @@ describe('game engine', () => {
     expect(register(game, profile('Ninth team'), 'ninth', '9').status).toBe('approved')
   })
 
-  it('plays Christmas Jeopardy as one buzzer board through final standings', () => {
+  it('plays all 25 Christmas Jeopardy clues and settles a final wager before standings', () => {
     game.pack = packs.find((pack) => pack.id === 'christmas-jeopardy')!
     run({ type: 'start' })
     run({ type: 'next' })
@@ -55,6 +55,25 @@ describe('game engine', () => {
       run({ type: 'answer' })
       run({ type: 'next' })
     }
+    expect(game.phase).toBe('round')
+    run({ type: 'next' })
+    expect(game.phase).toBe('wager')
+    const before = score(game, 'a')
+    const questionId = game.questionId!
+    run({ type: 'wager', questionId, value: before }, teamA)
+    run({ type: 'wager', questionId, value: 0 }, teamB)
+    run({ type: 'lockWagers' })
+    open()
+    send(game.pack.rounds[1].questions[0].answer, teamA)
+    run({ type: 'close' })
+    run({ type: 'judge', teamId: 'a', verdict: 'correct' })
+    run({ type: 'answer' })
+    expect(score(game, 'a')).toBe(before)
+    run({ type: 'revealWager', teamId: 'a' })
+    expect(score(game, 'a')).toBe(before * 2)
+    expect(() => run({ type: 'next' })).toThrow()
+    run({ type: 'revealWager', teamId: 'b' })
+    run({ type: 'next' })
     expect(game.phase).toBe('finished')
   })
 
