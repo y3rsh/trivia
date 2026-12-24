@@ -36,6 +36,7 @@ Run `pnpm simulate` in a second terminal to create two scripted teams, race the 
 
 - **Christmas Party** uses first to buzz, private text, multiple choice, closest answer, whiteboard, multimedia, a category board with a hidden solo bonus, and a final wager.
 - **Christmas Jeopardy** has 25 buzzer clues and one final wager. After the last board answer, choose **Return to board / advance**, then **Load first question**. Teams wager up to their current score before seeing the prompt. Lock wagers, reveal the question, grade the private answers and reveal each team’s result before showing final standings.
+- **Gay History Jeopardy** is a six-clue buzzer board with Pride, Trailblazers and Marriage Equality for 100 and 200 points each. The last clue leads straight to standings.
 - **Family Trivia** is a small editable example. Create a game with it, go to **Show controls → Export question pack**, edit the JSON, and import it during setup.
 - Select **Classic Game Show** to use the neutral theme. The theme controls the TV and team controller independently of the selected pack.
 - Choose **Show controls → Scoring ledger** to reverse an individual award. **Teams → Undo last scoring action** reverses the most recent active award. The ledger retains both the original and its reversal.

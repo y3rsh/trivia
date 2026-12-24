@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "gay-history-jeopardy",
+  "name": "Gay History Jeopardy",
+  "description": "Six buzzer clues across Pride, Trailblazers and Marriage Equality. One board, no final wager.",
+  "rounds": [
+    {
+      "id": "board",
+      "name": "Gay History Jeopardy",
+      "navigation": "board",
+      "categories": ["Pride", "Trailblazers", "Marriage Equality"],
+      "questions": [
+        {
+          "id": "pride-100",
+          "category": "Pride",
+          "points": 100,
+          "mode": "buzz",
+          "seconds": 30,
+          "prompt": "New York City’s first Pride march took place on June 28, 1970, exactly one year after the uprising named for this Greenwich Village bar.",
+          "answer": "What is the Stonewall Inn?",
+          "alternatives": ["Stonewall", "Stonewall Inn"],
+          "explanation": "Marchers called the anniversary Christopher Street Liberation Day.",
+          "source": "https://guides.loc.gov/lgbtq-studies/stonewall-era"
+        },
+        {
+          "id": "pride-200",
+          "category": "Pride",
+          "points": 200,
+          "mode": "buzz",
+          "seconds": 30,
+          "prompt": "Hot pink and turquoise were among the original rainbow flag’s stripes. Give the total number of colors on the flags flown in San Francisco in 1978.",
+          "answer": "What is eight?",
+          "alternatives": ["Eight", "8"],
+          "explanation": "The two original flags had eight colors. By the following year, the familiar six-color version flew along Market Street.",
+          "source": "https://www.glbthistory.org/gilbert-baker"
+        },
+        {
+          "id": "trailblazers-100",
+          "category": "Trailblazers",
+          "points": 100,
+          "mode": "buzz",
+          "seconds": 30,
+          "prompt": "In 1977, San Francisco voters elected this openly gay man to the Board of Supervisors. His last name is also a staple of the dairy aisle.",
+          "answer": "Who is Harvey Milk?",
+          "alternatives": ["Harvey Milk", "Milk"],
+          "explanation": "Milk won a seat representing the district that included the Castro neighborhood.",
+          "source": "https://obamawhitehouse.archives.gov/realitycheck/node/3822/"
+        },
+        {
+          "id": "trailblazers-200",
+          "category": "Trailblazers",
+          "points": 200,
+          "mode": "buzz",
+          "seconds": 30,
+          "prompt": "Martin Luther King Jr. gave the “I Have a Dream” speech. This gay civil rights strategist helped organize the 1963 March on Washington where King delivered it.",
+          "answer": "Who is Bayard Rustin?",
+          "alternatives": ["Bayard Rustin", "Rustin"],
+          "explanation": "Other leaders often kept Rustin out of the spotlight because he was gay. He later campaigned for gay rights.",
+          "source": "https://www.nps.gov/articles/000/learning-from-bayard-rustin.htm"
+        },
+        {
+          "id": "marriage-100",
+          "category": "Marriage Equality",
+          "points": 100,
+          "mode": "buzz",
+          "seconds": 30,
+          "prompt": "On April 1, 2001, the mayor of Amsterdam married four same-sex couples as this country became the first in the world to open marriage to same-sex couples.",
+          "answer": "What is the Netherlands?",
+          "alternatives": ["The Netherlands", "Netherlands", "Holland"],
+          "explanation": "The Dutch weddings took place on the first day the new marriage law was in effect.",
+          "source": "https://www.pewresearch.org/2007/07/11/samesex-marriage-redefining-legal-unions-around-the-world/"
+        },
+        {
+          "id": "marriage-200",
+          "category": "Marriage Equality",
+          "points": 200,
+          "mode": "buzz",
+          "seconds": 30,
+          "prompt": "In the 2015 U.S. Supreme Court ruling that brought marriage equality nationwide, this Ohio plaintiff’s surname comes before “v. Hodges.”",
+          "answer": "Who is Jim Obergefell?",
+          "alternatives": [
+            "Obergefell",
+            "Jim Obergefell",
+            "James Obergefell",
+            "Obergefell v. Hodges"
+          ],
+          "explanation": "The Court ruled 5–4 that states must license same-sex marriages and recognize those performed legally in other states.",
+          "source": "https://www.oyez.org/cases/2014/14-556"
+        }
+      ]
+    }
+  ]
+}

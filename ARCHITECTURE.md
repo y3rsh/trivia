@@ -48,7 +48,7 @@ Browser requests use the same origin. Socket clients send `hello` with an option
 
 The host console uses the same snapshot stream as the TV and controller, with additional answers, scoring details, and team management controls. The TV uses presentation overlays controlled by the host. The engine increments `sound.sequence` on accepted buzzes, host cues and judgments. Final wagers emit their result cue only on reveal. The TV synthesizes new cues with Web Audio after a user gesture and skips the first snapshot to avoid replay on load. Team controls change with the round and interaction mode. Registration supports up to eight active or pending teams and one active controller per team.
 
-The built-in Christmas and family packs use the same versioned schema as imports. The Worker builds Christmas Jeopardy from the Christmas Party board, converting all 25 questions to buzzer mode and removing choices. It appends the Christmas Party final wager as a separate sequential round. Mode configuration travels with each question. Sequential and category-board navigation share the question lifecycle. The Classic theme uses the same components and changes the shared tokens.
+All built-in packs, including Gay History Jeopardy, use the same versioned schema as imports. The Worker builds Christmas Jeopardy from the Christmas Party board, converting all 25 questions to buzzer mode and removing choices. It appends the Christmas Party final wager as a separate sequential round. Mode configuration travels with each question. Sequential and category-board navigation share the question lifecycle. The Classic theme uses the same components and changes the shared tokens.
 
 ## Operating assumptions
 

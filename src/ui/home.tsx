@@ -165,7 +165,8 @@ export function HostSetup({ requestedCode }: { requestedCode?: string }) {
   const [packId, setPackId] = useState('christmas-party')
   const [imported, setImported] = useState<Pack | null>(null)
   const [title, setTitle] = useState('Christmas Party')
-  const [theme, setTheme] = useState<Theme>('christmas')
+  const [themeOverride, setTheme] = useState<Theme>()
+  const theme = themeOverride ?? (packId === 'gay-history-jeopardy' ? 'classic' : 'christmas')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState(requestedCode ?? localStorage.getItem('trivia-last-host') ?? '')
   const [token, setToken] = useState('')
@@ -251,7 +252,18 @@ export function HostSetup({ requestedCode }: { requestedCode?: string }) {
             </label>
             <label>
               Question pack
-              <select value={packId} onChange={(event) => setPackId(event.target.value)}>
+              <select
+                value={packId}
+                onChange={(event) => {
+                  const next = event.target.value
+                  const selected = packs.find((pack) => pack.id === next)
+                  if (selected && title === packs.find((pack) => pack.id === packId)?.name) {
+                    setTitle(selected.name)
+                  }
+
+                  setPackId(next)
+                }}
+              >
                 {packs.map((pack) => (
                   <option value={pack.id} key={pack.id}>
                     {pack.name} · {pack.questions} questions

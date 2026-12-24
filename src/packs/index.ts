@@ -1,6 +1,7 @@
 import { packSchema, type Pack } from '../engine/pack'
 import christmas from './christmas.json'
 import family from './family.json'
+import gayHistory from './gay-history-jeopardy.json'
 
 const board = christmas.rounds.find((round) => round.id === 'board')!
 const finalWager = christmas.rounds.find((round) => round.id === 'final')!
@@ -26,6 +27,7 @@ const christmasJeopardy = packSchema.parse({
 export const packs: Pack[] = [
   packSchema.parse(christmas),
   christmasJeopardy,
+  packSchema.parse(gayHistory),
   packSchema.parse(family),
 ]
 export const packSummaries = packs.map((pack) => ({

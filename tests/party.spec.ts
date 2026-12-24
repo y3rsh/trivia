@@ -321,6 +321,34 @@ test('opens the AI connection guide from the homepage on a phone', async ({ page
   expect(await discovery.text()).toContain('get_host_guide')
 })
 
+test('offers Gay History Jeopardy as a six-clue board', async ({ page: host, request }) => {
+  await host.goto('/host')
+  await host
+    .getByLabel('Question pack')
+    .selectOption({ label: 'Gay History Jeopardy · 6 questions' })
+  await expect(host.getByLabel('Game title')).toHaveValue('Gay History Jeopardy')
+  await expect(host.getByLabel('Theme')).toHaveValue('classic')
+  await host.getByLabel('Host password').fill(testPassword)
+  await click(host, 'Create game')
+  await expect(host.getByRole('heading', { name: 'Get your teams ready' })).toBeVisible()
+  const code = new URL(host.url()).pathname.split('/').at(-1)!
+  for (const name of ['Red', 'Blue']) {
+    const response = await request.post('/api/games/' + code + '/join', {
+      data: { name, avatar: '🎄', color: '#bc414e' },
+    })
+    expect(response.status()).toBe(201)
+  }
+  await click(host, 'Start game')
+  await click(host, 'Open category board')
+  for (const category of ['Pride', 'Trailblazers', 'Marriage Equality']) {
+    for (const points of [100, 200]) {
+      await expect(
+        host.getByRole('button', { name: category + ' for ' + points, exact: true }),
+      ).toBeEnabled()
+    }
+  }
+})
+
 test('fits eight teams on the TV scoreboard, Christmas board and question', async ({
   page,
 }, testInfo) => {
