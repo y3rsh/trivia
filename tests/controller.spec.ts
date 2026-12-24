@@ -168,7 +168,7 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     await expect(responseCount).toHaveText('0 / 1')
     await answer(b, 'North Pole')
     await expect(responseCount).toHaveText('1 / 1')
-    await command({ type: 'answer' })
+    await expect(b.getByRole('heading', { name: 'Answer revealed' })).toBeVisible()
     await command({ type: 'next' })
     await command({ type: 'next' })
     await command({ type: 'reveal' })
@@ -179,7 +179,7 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     await expect(host.locator('.response-row').filter({ hasText: 'Rebel Elves' })).toContainText(
       'North Pole',
     )
-    await command({ type: 'answer' })
+    await expect(a.getByRole('heading', { name: 'Correct!' })).toBeVisible()
     await command({ type: 'next' })
     await command({ type: 'next' })
     await interruptController('snapshots', async () => {
@@ -193,7 +193,7 @@ test('controllers recover after a missed update across bonus, timed choice, and 
     await expect(a.locator('.controller-identity')).toContainText('100')
     await expect(a.getByText('North Pole', { exact: true })).toBeVisible()
     await expect(host.locator('.response-row')).toHaveCount(2)
-    await command({ type: 'close' })
+    await expect(a.getByRole('heading', { name: 'Answer revealed' })).toBeVisible()
     const score = host.locator('.host-score-row').filter({ hasText: 'Jingle Bots' })
     const partial = button(host, 'Partial credit for Jingle Bots')
     await partial.click()
@@ -216,7 +216,6 @@ test('controllers recover after a missed update across bonus, timed choice, and 
       }
     }
     await interruptController('all', async () => {
-      await command({ type: 'answer' })
       await command({ type: 'next' })
       await expect(b.getByText('Round 4 of 4')).toBeVisible()
     })

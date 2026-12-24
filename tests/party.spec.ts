@@ -125,6 +125,9 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await click(host, 'Return to game')
   await click(host, 'Reveal answer')
   await expect(tv.getByTestId('tv-answer')).toContainText('Kevin')
+  await expect(tv.locator('.answer-tile')).toHaveCount(1)
+  await expect(tv.locator('.answer-tile')).toContainText(winner)
+  await expect(tv.locator('.answer-tile')).toContainText('Spoken answer')
   await expect(leader.locator('strong')).toHaveText('100')
   await testInfo.attach('host-console', {
     body: await host.screenshot({ fullPage: true }),
@@ -141,12 +144,12 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await click(host, 'Game')
   await a.page.getByLabel('Team answer').fill('Max the dog')
   await click(a.page, 'Submit answer')
-  await b.page.getByLabel('Team answer').fill('Snowball')
-  await click(b.page, 'Submit answer')
   await expect(a.page.getByRole('heading', { name: 'Answer submitted' })).toBeVisible()
-  await expect(host.getByText('Snowball', { exact: true })).toBeVisible()
-  await expect(tv.getByText('Snowball', { exact: true })).toHaveCount(0)
-  await expect(a.page.getByText('Snowball', { exact: true })).toHaveCount(0)
+  await expect(host.locator('.response-row').filter({ hasText: 'The Elves' })).toContainText(
+    'Max the dog',
+  )
+  await expect(tv.getByText('Max the dog', { exact: true })).toHaveCount(0)
+  await expect(b.page.getByText('Max the dog', { exact: true })).toHaveCount(0)
 
   await a.context.setOffline(true)
   await expect(a.page.getByText('Reconnecting', { exact: true })).toBeVisible()
@@ -154,11 +157,22 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await expect(a.page.getByText('Live', { exact: true })).toBeVisible()
   await expect(a.page.getByText('Max the dog', { exact: true })).toBeVisible()
   await host.reload()
-  await expect(host.getByText('Snowball', { exact: true })).toBeVisible()
-  await click(host, 'Close submissions')
+  await expect(host.locator('.response-row').filter({ hasText: 'The Elves' })).toContainText(
+    'Max the dog',
+  )
+  await b.page.getByLabel('Team answer').fill('Snowball')
+  await click(b.page, 'Submit answer')
+  await expect(tv.getByTestId('tv-answer')).toContainText('Max')
+  await expect(tv.locator('.timer')).toHaveCount(0)
+  await expect(tv.locator('.answer-tile').filter({ hasText: 'The Reindeer' })).toContainText(
+    'Snowball',
+  )
+  await expect(tv.locator('.answer-tile').filter({ hasText: 'The Elves' })).toContainText(
+    'Max the dog',
+  )
   await click(host, 'The Elves correct')
-  await click(host, 'Reveal answer')
-  await expect(tv.getByText('Snowball', { exact: true })).toHaveCount(0)
+  await click(host, 'Hide submitted answers')
+  await expect(tv.locator('.answer-tile')).toHaveCount(0)
   await click(host, 'Show submitted answers')
   await expect(tv.getByText('Snowball', { exact: true })).toBeVisible()
   await expect(tv.getByText('Max the dog', { exact: true })).toBeVisible()
@@ -178,7 +192,8 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await expect(host.locator('.response-row').filter({ hasText: 'The Reindeer' })).toContainText(
     'Lemonade',
   )
-  await click(host, 'Reveal answer')
+  await expect(tv.locator('.answer-tile.correct')).toContainText('Eggnog')
+  await expect(tv.locator('.answer-tile.incorrect')).toContainText('Lemonade')
   await expect(a.page.getByRole('heading', { name: 'Correct!' })).toBeVisible()
   await expect(b.page.getByRole('heading', { name: 'Incorrect' })).toBeVisible()
   await click(host, 'Return to board / advance')
@@ -198,10 +213,9 @@ test('plays a whole show across laptop, TV and two phones', async ({
   await click(a.page, 'Submit answer')
   await click(b.page, 'Submit answer')
   await expect(host.getByText('Jane Austen · Wager 0')).toBeVisible()
-  await click(host, 'Close submissions')
+  await expect(tv.getByText('Final answers are ready to reveal.')).toBeVisible()
   await click(host, 'The Elves correct')
   await click(host, 'The Reindeer incorrect')
-  await click(host, 'Reveal answer')
   await expect(tv.getByText('Charles Dickens', { exact: true })).toHaveCount(0)
   await host
     .locator('.response-row')
@@ -321,11 +335,38 @@ test('opens the AI connection guide from the homepage on a phone', async ({ page
   expect(await discovery.text()).toContain('get_host_guide')
 })
 
+test('starts empty and accepts a phone on the category board', async ({ page: host, browser }) => {
+  await host.goto('/host')
+  await host.getByLabel('Question pack').selectOption('christmas-jeopardy')
+  await host.getByLabel('Host password').fill(testPassword)
+  await click(host, 'Create game')
+  await click(host, 'Start game')
+  const code = new URL(host.url()).pathname.split('/').at(-1)!
+  await click(host, 'Open category board')
+  await expect(host.getByAltText('Scan this QR code to join')).toBeVisible()
+  const player = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  try {
+    await player.goto('/play/' + code)
+    await player.getByLabel('Team name').fill('Late Elves')
+    await click(player, 'Join game')
+    await expect(player.getByRole('heading', { name: 'Pick a category' })).toBeVisible()
+    await host
+      .getByRole('button', { name: / for 100$/ })
+      .first()
+      .click()
+    await click(host, 'Reveal question')
+    await click(player, 'BUZZ')
+    await expect(player.getByRole('heading', { name: 'You buzzed first!' })).toBeVisible()
+  } finally {
+    await player.close()
+  }
+})
+
 test('offers Gay History Jeopardy as a six-clue board', async ({ page: host, request }) => {
   await host.goto('/host')
   await host
     .getByLabel('Question pack')
-    .selectOption({ label: 'Gay History Jeopardy · 6 questions' })
+    .selectOption({ label: 'Gay History Jeopardy · 7 questions' })
   await expect(host.getByLabel('Game title')).toHaveValue('Gay History Jeopardy')
   await expect(host.getByLabel('Theme')).toHaveValue('classic')
   await host.getByLabel('Host password').fill(testPassword)

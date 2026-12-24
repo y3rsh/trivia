@@ -2,7 +2,7 @@
   "version": 1,
   "id": "gay-history-jeopardy",
   "name": "Gay History Jeopardy",
-  "description": "Six buzzer clues across Pride, Trailblazers and Marriage Equality. One board, no final wager.",
+  "description": "Six buzzer clues across Pride, Trailblazers and Marriage Equality, then a Final Jeopardy wager on Public Memorials.",
   "rounds": [
     {
       "id": "board",
@@ -86,6 +86,32 @@
           ],
           "explanation": "The Court ruled 5–4 that states must license same-sex marriages and recognize those performed legally in other states.",
           "source": "https://www.oyez.org/cases/2014/14-556"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final Jeopardy",
+      "navigation": "sequence",
+      "categories": ["Public Memorials"],
+      "questions": [
+        {
+          "id": "final-1",
+          "category": "Public Memorials",
+          "prompt": "On October 11, 1987, volunteers unfolded this memorial on the National Mall. Cleve Jones and friends conceived it in San Francisco, and each handmade panel honors a life lost.",
+          "answer": "What is the AIDS Memorial Quilt?",
+          "alternatives": [
+            "AIDS Memorial Quilt",
+            "The AIDS Memorial Quilt",
+            "NAMES Project AIDS Memorial Quilt",
+            "AIDS Quilt",
+            "The NAMES Project Quilt"
+          ],
+          "explanation": "The Quilt made its National Mall debut during the Second National March on Washington for Lesbian and Gay Rights.",
+          "source": "https://www.loc.gov/collections/aids-memorial-quilt-records/about-this-collection/",
+          "points": 300,
+          "mode": "wager",
+          "seconds": 30
         }
       ]
     }

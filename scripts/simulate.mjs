@@ -157,11 +157,8 @@ try {
     first.send({ type: 'submit', questionId: 'write-in', value: 'Paris' }),
     second.send({ type: 'submit', questionId: 'write-in', value: 'London' }),
   ])
-  await hostSend('close')
   await hostSend('judge', { teamId: elves.teamId, verdict: 'correct' })
   await hostSend('judge', { teamId: reindeer.teamId, verdict: 'incorrect' })
-  await hostSend('answer')
-  await hostSend('showAnswers')
   await hostSend('next')
   await hostSend('next')
   await first.send({ type: 'wager', questionId: 'final', value: 50 })
@@ -172,10 +169,8 @@ try {
     first.send({ type: 'submit', questionId: 'final', value: 'Charles Dickens' }),
     second.send({ type: 'submit', questionId: 'final', value: 'Jane Austen' }),
   ])
-  await hostSend('close')
   await hostSend('judge', { teamId: elves.teamId, verdict: 'correct' })
   await hostSend('judge', { teamId: reindeer.teamId, verdict: 'incorrect' })
-  await hostSend('answer')
   await hostSend('revealWager', { teamId: reindeer.teamId })
   await hostSend('revealWager', { teamId: elves.teamId })
   await hostSend('next')

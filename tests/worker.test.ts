@@ -170,13 +170,18 @@ it('runs multiplayer on workerd with isolation, idempotency, transfer and restar
     expect(JSON.stringify(tv.state)).not.toContain('some private answer')
     expect(JSON.stringify(two.state)).not.toContain('some private answer')
     expect(tv.state.question?.answer).toBeNull()
-    await host.send({ type: 'answer' })
-    await host.send({ type: 'showAnswers' })
+    const lastSubmission = { type: 'submit', questionId: 'text', value: 'second guess' } as const
+    const lastId = crypto.randomUUID()
+    expect((await two.send(lastSubmission, lastId)).ok).toBe(true)
+    expect((await two.send(lastSubmission, lastId)).ok).toBe(true)
     await vi.waitFor(() =>
       expect(tv.state.responses.some((response) => response.value === 'some private answer')).toBe(
         true,
       ),
     )
+    expect(tv.state.phase).toBe('answer')
+    expect(tv.state.timer.deadline).toBeNull()
+    expect(tv.state.responses).toHaveLength(2)
     const transfer = await http<TeamAccess>('games/' + code + '/recover', { recovery: a.recovery })
     expect(transfer.status).toBe(200)
     const pending = await connect(code, transfer.data.token)
@@ -191,6 +196,9 @@ it('runs multiplayer on workerd with isolation, idempotency, transfer and restar
     await worker()
     const restored = await connect(code, token)
     expect(restored.state.phase).toBe('answer')
+    expect((await connect(code)).state.responses).toContainEqual(
+      expect.objectContaining({ teamId: a.teamId, value: 'some private answer' }),
+    )
     expect(restored.state.teams.find((team) => team.id === winner)?.score).toBe(100)
     expect((await restored.send(award, id)).ok).toBe(true)
     expect(restored.state.ledger?.filter((item) => item.teamId === winner)).toHaveLength(1)
@@ -212,11 +220,11 @@ it('closes submissions on the authoritative alarm without a client command', asy
     })
     const host = await connect(data.code, data.token)
     expect((await host.send({ type: 'approvalRequired', enabled: true })).ok).toBe(true)
+    expect((await host.send({ type: 'start' })).ok).toBe(true)
     const a = (await http<TeamAccess>('games/' + data.code + '/join', profile('Mistletoe'))).data
     const b = (await http<TeamAccess>('games/' + data.code + '/join', profile('Snowflakes'))).data
     const phone = await connect(data.code, a.token)
     expect(phone.state.self?.status).toBe('pending')
-    expect((await host.send({ type: 'start' })).ok).toBe(false)
     expect((await host.send({ type: 'approveTeam', teamId: a.teamId, approved: true })).ok).toBe(
       true,
     )
@@ -225,7 +233,6 @@ it('closes submissions on the authoritative alarm without a client command', asy
     )
     await host.send({ type: 'registration', locked: true })
     expect((await http('games/' + data.code + '/join', profile('Candles'))).status).toBe(400)
-    await host.send({ type: 'start' })
     await host.send({ type: 'next' })
     await host.send({ type: 'reveal' })
     expect(host.state.timer.deadline).not.toBeNull()
@@ -274,6 +281,7 @@ it('connects remote MCP clients with room-scoped host controls and shared retry 
     expect(advice.phase).toBe('lobby')
     expect(advice.actions).not.toHaveProperty('revealSetting')
     expect(advice.actions.reveal).toContain('start the countdown')
+    expect(advice.actions.answer).toContain('team submissions')
     expect(advice.actions.lockWagers).toContain('wager')
     expect(advice.actions).not.toHaveProperty('buzz')
     expect(
@@ -321,6 +329,23 @@ it('connects remote MCP clients with room-scoped host controls and shared retry 
     } finally {
       live.socket.close()
     }
+    const sendHost = async (command: Command) => {
+      const result = await host.callTool({
+        name: 'send_host_command',
+        arguments: { requestId: crypto.randomUUID(), command },
+      })
+      expect(result.isError).toBe(false)
+    }
+    await sendHost({ type: 'start' })
+    await sendHost({ type: 'addTeam', profile: profile('Red') })
+    await sendHost({ type: 'addTeam', profile: profile('Blue') })
+    await sendHost({ type: 'select', questionId: 'text' })
+    await sendHost({ type: 'reveal' })
+    expect((await read(spectator)).responses).toEqual([])
+    await sendHost({ type: 'answer' })
+    expect((await read(spectator)).responses).toHaveLength(2)
+    await sendHost({ type: 'showAnswers' })
+    expect((await read(spectator)).responses).toEqual([])
     expect(
       (
         await fetch(endpoint, {

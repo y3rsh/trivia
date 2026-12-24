@@ -123,16 +123,20 @@ const failUnless: (condition: unknown, message: string) => asserts condition = (
 const approved = (game: Game) => game.teams.filter((team) => team.status === 'approved')
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
+// Once bets lock, the same teams must carry through to settlement.
+export function canAddTeams(game: Game) {
+  return (
+    game.phase !== 'finished' && (game.phase === 'wager' || currentQuestion(game)?.mode !== 'wager')
+  )
+}
+
 export function register(
   game: Game,
   profile: TeamProfile,
   credential: string | null,
   id: string,
 ): Team {
-  failUnless(
-    game.phase === 'lobby' || (game.phase !== 'finished' && credential === null),
-    'Registration closes when the game starts',
-  )
+  failUnless(canAddTeams(game), 'Registration has ended')
   failUnless(!game.registrationLocked || credential === null, 'Registration is locked')
   failUnless(
     game.teams.filter((team) => team.status !== 'rejected').length < maxTeams,
@@ -307,6 +311,14 @@ function autoScore(game: Game, question: Question, action: Action) {
   }
 }
 
+function revealAnswer(game: Game, question: Question, action: Action) {
+  stopTimer(game, action.now)
+  autoScore(game, question, action)
+  game.answersVisible = question.mode !== 'wager'
+  markUsed(game, question)
+  setPhase(game, 'answer')
+}
+
 function cue(game: Game, name: SoundCue) {
   game.sound = { name, sequence: (game.sound?.sequence ?? 0) + 1 }
 }
@@ -383,6 +395,13 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
             'Enter a valid number',
           )
         game.submitted[teamId] = { value: command.value, at: now, order: game.version }
+        // The solo check above already restricts submissions to the chosen team.
+        if (
+          question.mode !== 'buzz' &&
+          (game.solo || approved(game).every((team) => game.submitted[team.id]))
+        ) {
+          revealAnswer(game, question, action)
+        }
         return
       default:
         throw new Error('Only the host can perform this action')
@@ -398,7 +417,6 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
   switch (command.type) {
     case 'start':
       inPhase('lobby')
-      failUnless(approved(game).length >= 2, 'Add at least two approved teams to start')
       advanceRound(game)
       break
     case 'finish':
@@ -504,15 +522,10 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
       if (question?.mode !== 'wager')
         cue(game, command.verdict === 'incorrect' ? 'incorrect' : 'correct')
       break
-    case 'answer': {
+    case 'answer':
       inPhase('question', 'open', 'buzzed', 'locked')
-      const active = getQuestion()
-      stopTimer(game, now)
-      autoScore(game, active, action)
-      markUsed(game, active)
-      setPhase(game, 'answer')
+      revealAnswer(game, getQuestion(), action)
       break
-    }
     case 'showAnswers':
       inPhase('answer')
       failUnless(question?.mode !== 'wager', 'Reveal final answers one team at a time')
@@ -587,11 +600,10 @@ export function apply(game: Game, role: Role, command: Command, action: Action) 
       break
     }
     case 'addTeam':
-      inPhase('lobby')
       register(game, command.profile, null, id)
       break
     case 'approveTeam':
-      inPhase('lobby')
+      failUnless(!command.approved || canAddTeams(game), 'Registration has ended')
       failUnless(team?.status === 'pending', 'This team is already reviewed')
       team.status = command.approved ? 'approved' : 'rejected'
       break

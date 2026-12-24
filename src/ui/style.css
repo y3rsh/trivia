@@ -1677,9 +1677,27 @@ kbd {
 .tv-buzzer span {
   color: #ffdd9b;
 }
+.tv-question:has(.answer-wall) {
+  gap: 1vh;
+  padding-block: 1.6vh;
+}
+.tv-question:has(.answer-wall) .tv-question-center {
+  min-height: 0;
+}
+.tv-question:has(.answer-wall) .tv-question-center h1 {
+  max-width: 54ch;
+  font-size: clamp(1.4rem, min(2.4vw, 4vh), 3rem);
+  line-height: 1.1;
+}
+.tv-question:has(.answer-wall) .tv-answer h2 {
+  font-size: clamp(1.8rem, min(3.6vw, 6vh), 4.5rem);
+}
+.tv-question:has(.answer-wall) .tv-answer p:not(.eyebrow) {
+  max-width: 82ch;
+}
 .answer-wall {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(23%, 170px)), 1fr));
   gap: 0.5rem;
 }
 .answer-tile {
@@ -1691,6 +1709,9 @@ kbd {
   gap: 0.15rem;
   overflow-wrap: anywhere;
   animation: enter 0.3s ease both;
+}
+.answer-tile strong {
+  font-size: clamp(1rem, 1.2vw, 1.5rem);
 }
 .answer-tile.correct {
   border-color: #92caa5;

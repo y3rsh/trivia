@@ -1,4 +1,4 @@
-import { currentQuestion, currentRound, score, type Game } from './game'
+import { canAddTeams, currentQuestion, currentRound, score, type Game } from './game'
 import { matches } from './pack'
 import type { Role } from './protocol'
 
@@ -72,7 +72,9 @@ export function project(game: Game, role: Role, connected: Set<string>, now: num
     : null
   const responseTeams = roster.filter((team) => {
     if (current?.mode === 'wager') return host || game.wagerReveals.includes(team.id)
-    return host || (revealed && game.answersVisible)
+    if (host) return true
+    if (!revealed || !game.answersVisible || (game.solo && game.solo !== team.id)) return false
+    return current?.mode !== 'buzz' || game.buzzes.includes(team.id)
   })
   if (current?.mode === 'wager' && !host)
     responseTeams.sort((a, b) => game.wagerReveals.indexOf(b.id) - game.wagerReveals.indexOf(a.id))
@@ -159,6 +161,7 @@ export function project(game: Game, role: Role, connected: Set<string>, now: num
     activeBuzzer: game.activeBuzzer,
     solo: game.solo,
     granted: game.granted,
+    canAddTeams: canAddTeams(game),
     registrationLocked: game.registrationLocked,
     approvalRequired: game.approvalRequired,
     answersVisible: game.answersVisible,

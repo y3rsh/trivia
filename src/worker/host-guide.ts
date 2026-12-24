@@ -5,7 +5,8 @@ import type { hostCommands } from '../engine/protocol'
 import type { Snapshot } from '../engine/view'
 
 export const hostActions = {
-  start: 'Start from the lobby with at least two approved teams.',
+  start:
+    'Start from the lobby with any number of teams, including zero. Registration stays open unless locked.',
   finish: 'End the game and display final standings. Reveal outstanding final wagers first.',
   next: 'From round, board or answer, enter the board, select the next sequential question, advance the round, or finish when the pack is exhausted.',
   endRound:
@@ -19,9 +20,9 @@ export const hostActions = {
   open: 'Reopen responses after locking, or after judging the active buzzer incorrect. Check remaining eligible buzzers.',
   close: 'Lock responses and stop the timer from question, open or buzzed.',
   answer:
-    'Reveal the solution and mark the question used. Choice and closest responses are scored automatically.',
+    'Reveal the solution and team submissions together, except for final wagers. Mark the question used and automatically score choice and closest responses.',
   showAnswers:
-    'In answer, toggle public display of submissions. Inspect answersVisible before toggling. Final wagers use revealWager.',
+    'Submissions are visible by default in answer. Check answersVisible before toggling to hide or restore them. Final wagers use revealWager.',
   skip: 'Mark the active question used and advance without the normal answer reveal. Available before answer.',
   startTimer: 'Start or resume the countdown in question or open. Expiry locks responses.',
   pauseTimer: 'Pause the countdown in question or open and preserve remaining time.',
@@ -35,8 +36,10 @@ export const hostActions = {
   adjust:
     'Apply a nonzero signed points correction to a team. Supply a short reason for the ledger.',
   undo: 'Reverse a score entry using its ledger eventId, or omit it to reverse the latest eligible score. Game progression is unaffected.',
-  addTeam: 'Create a host-managed team in the lobby. Phone teams normally join via the player URL.',
-  approveTeam: 'In the lobby, approve or reject a pending team using teamId and approved.',
+  addTeam:
+    'Create a host-managed team while canAddTeams is true. Phone teams can join after start unless registration is locked.',
+  approveTeam:
+    'Approve a pending team while canAddTeams is true, or reject it using teamId and approved.',
   removeTeam: 'In the lobby, remove a team and invalidate its controller.',
   editTeam: 'Update the name and color of an existing team.',
   registration: 'Set locked to control whether new teams may join.',
@@ -50,14 +53,15 @@ export const hostActions = {
 } satisfies Record<z.infer<typeof hostCommands>['type'], string>
 
 const phases = {
-  lobby: 'Share the join link. Review pending teams and wait for two approved teams, then start.',
+  lobby:
+    'Share the join link. Start on the host’s cue, even with no teams. Approve pending teams as they arrive.',
   round: 'Introduce the round. Use next to follow its navigation, or select an unused questionId.',
   board: 'Wait for a granted team to pick, or select an unused question from round.questions.',
   wager:
     'Ask teams to place wagers on their phones. Read responses[].wager, then lockWagers when ready.',
   selected: 'The question is staged. Use reveal when ready for timed responses.',
   question: 'For a legacy room paused here, use open and startTimer if the countdown is stopped.',
-  open: 'Give players time. Re-read state for buzzes, submissions, ready signals or timer expiry. Use close when ready to grade.',
+  open: 'Re-read state before closing or revealing. The last eligible text, choice or closest submission reveals all answers automatically. The last final submission enters private grading. Buzzes and whiteboards still need a host reveal.',
   buzzed:
     'Read activeBuzzer and hear or read its answer. Judge that team, then reopen after an incorrect answer if another team is eligible, or reveal the answer.',
   locked:
@@ -71,9 +75,8 @@ const phases = {
 const modes = {
   buzz: 'Use activeBuzzer as the responding team. If buzzPhone is enabled, inspect its response. Otherwise obtain the spoken answer from a human or an audio-capable client before judging.',
   text: 'Read responses[].value and the private answer and alternatives. suggested is a hint. Judge each eligible submission.',
-  choice: 'Players pick listed options. The answer command automatically grades submitted choices.',
-  closest:
-    'Players enter numbers. The answer command ranks distance and applies the pack’s tie rules.',
+  choice: 'Players pick listed options. The reveal automatically grades submitted choices.',
+  closest: 'Players enter numbers. The reveal ranks distance and applies the pack’s tie rules.',
   whiteboard:
     'Ready signals indicate participation. Ask a human to relay boards or use an explicitly available camera before judging.',
   wager:

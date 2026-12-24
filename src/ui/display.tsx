@@ -347,7 +347,12 @@ export function Display({ code }: { code: string }) {
                             {team?.avatar} {team?.name}
                           </strong>
                           <p>
-                            {response.value ?? (team?.ready ? 'Whiteboard ready' : 'No answer')}
+                            {response.value ??
+                              (state.question?.mode === 'buzz' && !state.question.buzzPhone
+                                ? 'Spoken answer'
+                                : team?.ready
+                                  ? 'Whiteboard ready'
+                                  : 'No answer')}
                           </p>
                           {response.wager != null && (
                             <small>

@@ -17,10 +17,12 @@ Open [EasyTrivia on localhost](http://localhost:8787). Use `local-christmas-part
 1. Choose **Host a game**, keep the **Christmas Party** pack and theme, and create the game.
 2. Click **Open TV display**. Move that window to the TV or cast the tab. Click **Enable sound** on the TV once per page load. Use **Show controls → Sound cues** on the host to test the volume. The first accepted buzz plays a two-note brass sound, a correct call plays a double chime, and a miss plays a low buzzer. Final wager cues wait for each team’s reveal.
 3. Ask teams to scan the QR code or enter the game code. Use **Teams** to add, rename, approve, or remove teams and change scores.
-4. Start with at least two approved teams. Choose **Reveal question** when everyone is ready. This opens submissions or buzzers and starts the countdown together. You can still pause, reset or close early.
+4. Choose **Start game** whenever you like, even with no teams. Teams can join during play until you lock registration, lock final wagers or finish the game. Use **Teams** to approve late arrivals. Choose **Reveal question** when everyone is ready. This opens submissions or buzzers and starts the countdown together. You can still pause, reset or close early.
 5. Use **Show controls → Show host key** to save the private key if you need to resume from a different browser.
 
-The TV keeps team scores at the top. Judging updates the host console and controllers immediately. The TV waits for **Reveal answer** to include those points. **Show on TV** displays current totals early. Final wagers settle one team at a time.
+For text, multiple choice and closest-answer questions, the last eligible team’s submission stops the timer and shows the solution and everyone’s answers on TV. On a solo bonus, only the chosen team needs to answer. Grade text responses after the reveal. You can still choose **Reveal answer** early. Use **Hide submitted answers** to hide the team responses again. For spoken answers, the TV shows who buzzed and how the host graded them. The last final answer opens grading automatically. Wagers and answers stay private until you reveal each team individually.
+
+The TV keeps team scores at the top. Judging updates the host console and controllers immediately. The TV includes those points once the answer is revealed. **Show on TV** displays current totals early. Final wagers settle one team at a time.
 
 The Christmas Party pack includes 62 questions across six rounds. For a shorter party, pick questions from the host’s dropdown or the category board and use **End round** between rounds. Leave time for the final wager. Bring whiteboards or paper for the physical round. Use the TV’s **Enable sound** button before the music round. If a browser blocks a clip, select **Enable playback** on the TV.
 
@@ -36,7 +38,7 @@ Run `pnpm simulate` in a second terminal to create two scripted teams, race the 
 
 - **Christmas Party** uses first to buzz, private text, multiple choice, closest answer, whiteboard, multimedia, a category board with a hidden solo bonus, and a final wager.
 - **Christmas Jeopardy** has 25 buzzer clues and one final wager. After the last board answer, choose **Return to board / advance**, then **Load first question**. Teams wager up to their current score before seeing the prompt. Lock wagers, reveal the question, grade the private answers and reveal each team’s result before showing final standings.
-- **Gay History Jeopardy** is a six-clue buzzer board with Pride, Trailblazers and Marriage Equality for 100 and 200 points each. The last clue leads straight to standings.
+- **Gay History Jeopardy** is a six-clue buzzer board with Pride, Trailblazers and Marriage Equality for 100 and 200 points each. After the board, teams wager on a seventh clue in Final Jeopardy.
 - **Family Trivia** is a small editable example. Create a game with it, go to **Show controls → Export question pack**, edit the JSON, and import it during setup.
 - Select **Classic Game Show** to use the neutral theme. The theme controls the TV and team controller independently of the selected pack.
 - Choose **Show controls → Scoring ledger** to reverse an individual award. **Teams → Undo last scoring action** reverses the most recent active award. The ledger retains both the original and its reversal.

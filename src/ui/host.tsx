@@ -13,7 +13,7 @@ import {
   UsersRound,
   Volume2,
 } from 'lucide-react'
-import { colors, soundCues, type Command } from '../engine/protocol'
+import { colors, maxTeams, soundCues, type Command } from '../engine/protocol'
 import { modeNames } from '../engine/pack'
 import type { Snapshot } from '../engine/view'
 import { Board, CopyButton, Header, JoinBadge, Notice, Status, ThemeFrame, Timer } from './common'
@@ -207,15 +207,11 @@ function Console({ code, token }: { code: string; token: string }) {
                   {phase === 'lobby' && (
                     <>
                       <p className="muted">
-                        Open the TV display so teams can scan the QR code. Start when at least two
-                        teams are ready.
+                        You can start before anyone joins. Teams can use the game code or scan the
+                        QR code while registration is open.
                       </p>
                       <div className="button-row">
-                        <button
-                          className="button primary"
-                          disabled={approved < 2}
-                          onClick={sendType(send, 'start')}
-                        >
+                        <button className="button primary" onClick={sendType(send, 'start')}>
                           <Play size={17} /> Start game
                         </button>
                         <a
@@ -346,6 +342,15 @@ function Console({ code, token }: { code: string; token: string }) {
                       </div>
                       {phase === 'selected' && (
                         <p>Revealing opens responses and starts the timer.</p>
+                      )}
+                      {phase === 'open' && mode !== 'buzz' && mode !== 'whiteboard' && (
+                        <p className="muted">
+                          {mode === 'wager'
+                            ? 'Grading opens when all teams answer. Reveal each wager separately.'
+                            : state.solo
+                              ? 'The answer appears on TV when the solo team submits.'
+                              : 'The solution and team answers appear on TV when all teams submit.'}
+                        </p>
                       )}
                       <div className="button-row game-actions">
                         {phase === 'wager' && (
@@ -591,7 +596,7 @@ function Console({ code, token }: { code: string; token: string }) {
                 )}
               </div>
               <aside className="host-side">
-                {phase === 'lobby' && (
+                {state.canAddTeams && !state.registrationLocked && !question && (
                   <section className="panel host-join">
                     <JoinBadge code={code} copy />
                   </section>
@@ -648,7 +653,9 @@ function Console({ code, token }: { code: string; token: string }) {
               <section className="panel">
                 <header className="panel-heading">
                   <h2>Team roster</h2>
-                  <span className="phase-pill">{approved}/20</span>
+                  <span className="phase-pill">
+                    {approved}/{maxTeams}
+                  </span>
                 </header>
                 {state.teams.map((team) => (
                   <TeamAdmin
@@ -657,6 +664,7 @@ function Console({ code, token }: { code: string; token: string }) {
                     code={code}
                     token={token}
                     phase={state.phase}
+                    canAddTeams={state.canAddTeams}
                     send={send}
                   />
                 ))}
@@ -664,6 +672,7 @@ function Console({ code, token }: { code: string; token: string }) {
                 <div className="button-row">
                   <button
                     className="button secondary small"
+                    disabled={!state.canAddTeams}
                     onClick={() =>
                       send({ type: 'registration', locked: !state.registrationLocked })
                     }
@@ -672,6 +681,7 @@ function Console({ code, token }: { code: string; token: string }) {
                   </button>
                   <button
                     className="button secondary small"
+                    disabled={!state.canAddTeams}
                     onClick={() =>
                       send({ type: 'approvalRequired', enabled: !state.approvalRequired })
                     }
@@ -683,7 +693,7 @@ function Console({ code, token }: { code: string; token: string }) {
                   </button>
                 </div>
               </section>
-              {phase === 'lobby' && (
+              {state.canAddTeams && (
                 <section className="panel">
                   <h2>Add a team</h2>
                   <p className="muted">
@@ -834,12 +844,14 @@ function TeamAdmin({
   code,
   token,
   phase,
+  canAddTeams,
   send,
 }: {
   team: Snapshot['teams'][number]
   code: string
   token: string
   phase: Snapshot['phase']
+  canAddTeams: boolean
   send: Send
 }) {
   const [name, setName] = useState(team.name)
@@ -880,6 +892,7 @@ function TeamAdmin({
           <div className="button-row">
             <button
               className="button small positive"
+              disabled={!canAddTeams}
               onClick={() => send({ type: 'approveTeam', teamId: team.id, approved: true })}
             >
               Approve team

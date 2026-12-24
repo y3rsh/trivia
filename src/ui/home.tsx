@@ -117,7 +117,7 @@ export function Home() {
               <h2>Get the party started.</h2>
             </div>
             <p>
-              <UsersRound size={18} /> 2–{maxTeams} teams
+              <UsersRound size={18} /> Up to {maxTeams} teams
             </p>
           </div>
           <div className="how-grid">

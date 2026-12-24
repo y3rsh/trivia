@@ -4,7 +4,7 @@ const browserPrompt =
   'Help me host an EasyTrivia game from this chat. Open https://easytrivia.us/host in your browser. Ask whether I want to create or resume a game. If I’m creating one, let me enter the site password in the browser. If I’m resuming, ask for the room code and let me enter the host key if needed. Tell me how teams can join, wait for my cue to start, and report scores as we play.'
 const starter = 'Ask for my EasyTrivia room code, then tell me the phase and scores.'
 const hostPrompt =
-  'Help me create or host an EasyTrivia game. Ask for the room code or the site password as needed. Wait for two approved teams and my cue to start. Guide players through each round, report scores, and ask me to relay spoken or whiteboard answers.'
+  'Help me create or host an EasyTrivia game. Ask for the room code or the site password as needed. Start on my cue, even if no teams have joined yet. Guide players through each round, report scores, and ask me to relay spoken or whiteboard answers.'
 
 export function ConnectAi() {
   return (
@@ -64,8 +64,11 @@ export function ConnectAi() {
           </p>
           <p>
             A host agent can approve teams, judge answers, adjust scores, and announce the
-            standings. Revealing a question opens responses and starts the timer immediately. Relay
-            spoken answers and physical whiteboard responses if the agent cannot see or hear them.
+            standings. Revealing a question opens responses and starts the timer immediately. For
+            text, multiple choice and closest-answer questions, the last eligible submission reveals
+            the solution and team answers automatically. Final wagers are revealed one team at a
+            time. Relay spoken answers and physical whiteboard responses if the agent cannot see or
+            hear them.
           </p>
           <blockquote>{hostPrompt}</blockquote>
           <CopyButton value={hostPrompt} text="Copy host prompt" />

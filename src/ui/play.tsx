@@ -66,7 +66,7 @@ function Enroll({ code, onJoin }: { code: string; onJoin: (value: TeamSession) =
       setBusy(false)
     }
   }
-  const open = snapshot?.phase === 'lobby' && !snapshot.registrationLocked
+  const open = snapshot?.canAddTeams && !snapshot.registrationLocked
   return (
     <PhoneLayout
       code={code}
@@ -114,9 +114,9 @@ function Enroll({ code, onJoin }: { code: string; onJoin: (value: TeamSession) =
             ? 'Check the game code or scan the QR code on the TV again.'
             : !snapshot
               ? 'Looking for your game…'
-              : snapshot.registrationLocked
-                ? 'The host has locked registration.'
-                : 'This game has already started. Recover a team controller below.'}
+              : !snapshot.canAddTeams
+                ? 'Registration has ended. You can still recover an existing controller.'
+                : 'The host has locked registration.'}
         </p>
       )}
       <Notice>{error}</Notice>

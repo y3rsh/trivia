@@ -26,6 +26,18 @@ describe('game engine', () => {
     nextId = 0
   })
 
+  it('opens a question with no teams and reveals when the first team joins and submits', () => {
+    run({ type: 'removeTeam', teamId: 'a' })
+    run({ type: 'removeTeam', teamId: 'b' })
+    run({ type: 'start' })
+    run({ type: 'select', questionId: 'text' })
+    open()
+    expect(game.phase).toBe('open')
+    register(game, profile('Snow'), 'c-hash', 'c')
+    send('Max', { type: 'team', teamId: 'c' })
+    expect(game.phase).toBe('answer')
+  })
+
   it('caps the roster at eight and frees a slot when a team is removed', () => {
     for (let index = 3; index <= 8; index += 1) {
       register(game, profile('Team ' + index), 'controller-' + index, String(index))
@@ -38,44 +50,55 @@ describe('game engine', () => {
     expect(register(game, profile('Ninth team'), 'ninth', '9').status).toBe('approved')
   })
 
-  it('plays all 25 Christmas Jeopardy clues and settles a final wager before standings', () => {
-    game.pack = packs.find((pack) => pack.id === 'christmas-jeopardy')!
-    run({ type: 'start' })
-    run({ type: 'next' })
-    const board = game.pack.rounds[0]
-    expect(board.questions).toHaveLength(25)
-    for (const question of board.questions) {
-      expect(game.phase).toBe('board')
-      expect(question.options).toBeUndefined()
-      run({ type: 'select', questionId: question.id })
-      run({ type: 'reveal' })
-      expect(game.timer.deadline).toBe(100 + question.seconds * 1000)
-      run({ type: 'buzz', questionId: question.id }, teamA)
+  it.each([
+    ['christmas-jeopardy', 25],
+    ['gay-history-jeopardy', 6],
+  ] as const)(
+    'plays %s through all %i clues and settles a final wager before standings',
+    (id, count) => {
+      game.pack = packs.find((pack) => pack.id === id)!
+      run({ type: 'start' })
+      run({ type: 'next' })
+      const board = game.pack.rounds[0]
+      expect(board.questions).toHaveLength(count)
+      expect(game.pack.rounds[1].questions).toHaveLength(1)
+      expect(game.pack.rounds[1].questions[0].mode).toBe('wager')
+      for (const question of board.questions) {
+        expect(game.phase).toBe('board')
+        expect(question.mode).toBe('buzz')
+        expect(question.options).toBeUndefined()
+        run({ type: 'select', questionId: question.id })
+        run({ type: 'reveal' })
+        expect(game.timer.deadline).toBe(100 + question.seconds * 1000)
+        run({ type: 'buzz', questionId: question.id }, teamA)
+        run({ type: 'judge', teamId: 'a', verdict: 'correct' })
+        run({ type: 'answer' })
+        run({ type: 'next' })
+      }
+      expect(game.phase).toBe('round')
+      run({ type: 'next' })
+      expect(game.phase).toBe('wager')
+      const before = score(game, 'a')
+      const questionId = game.questionId!
+      run({ type: 'wager', questionId, value: before }, teamA)
+      run({ type: 'wager', questionId, value: 0 }, teamB)
+      run({ type: 'lockWagers' })
+      expect(() => register(game, profile('Snow'), 'c-hash', 'c')).toThrow('Registration has ended')
+      open()
+      send(game.pack.rounds[1].questions[0].answer, teamA)
+      run({ type: 'close' })
       run({ type: 'judge', teamId: 'a', verdict: 'correct' })
       run({ type: 'answer' })
+      expect(score(game, 'a')).toBe(before)
+      run({ type: 'revealWager', teamId: 'a' })
+      expect(score(game, 'a')).toBe(before * 2)
+      expect(() => run({ type: 'next' })).toThrow()
+      run({ type: 'revealWager', teamId: 'b' })
       run({ type: 'next' })
-    }
-    expect(game.phase).toBe('round')
-    run({ type: 'next' })
-    expect(game.phase).toBe('wager')
-    const before = score(game, 'a')
-    const questionId = game.questionId!
-    run({ type: 'wager', questionId, value: before }, teamA)
-    run({ type: 'wager', questionId, value: 0 }, teamB)
-    run({ type: 'lockWagers' })
-    open()
-    send(game.pack.rounds[1].questions[0].answer, teamA)
-    run({ type: 'close' })
-    run({ type: 'judge', teamId: 'a', verdict: 'correct' })
-    run({ type: 'answer' })
-    expect(score(game, 'a')).toBe(before)
-    run({ type: 'revealWager', teamId: 'a' })
-    expect(score(game, 'a')).toBe(before * 2)
-    expect(() => run({ type: 'next' })).toThrow()
-    run({ type: 'revealWager', teamId: 'b' })
-    run({ type: 'next' })
-    expect(game.phase).toBe('finished')
-  })
+      expect(game.phase).toBe('finished')
+      expect(project(game, { type: 'display' }, new Set(), 100).canAddTeams).toBe(false)
+    },
+  )
 
   it('opens timed responses on every reveal', () => {
     expect(
@@ -146,10 +169,39 @@ describe('game engine', () => {
     expect(JSON.stringify(publicView)).not.toMatch(/Max the dog|a-hash|host-hash/)
     expect(project(game, host, connected, 100).responses[0].suggested).toBe(true)
     run({ type: 'answer' })
-    expect(project(game, { type: 'display' }, connected, 100).question?.answer).toBe('Max')
+    const display = { type: 'display' } as const
+    for (const role of [display, teamA, teamB]) {
+      const view = project(game, role, connected, 100)
+      expect(view.question?.answer).toBe('Max')
+      expect(view.responses.map((r) => r.value)).toEqual(['Max the dog', null])
+    }
+    run({ type: 'showAnswers' })
+    expect(project(game, display, connected, 100).responses).toEqual([])
     expect(project(game, teamB, connected, 100).responses).toEqual([])
+    expect(project(game, host, connected, 100).responses[0].value).toBe('Max the dog')
     run({ type: 'showAnswers' })
     expect(project(game, teamB, connected, 100).responses[0].value).toBe('Max the dog')
+  })
+
+  it('waits for distinct eligible teams and reveals their latest answers together', () => {
+    game.pack.rounds[0].questions[1].scoring.editing = true
+    run({ type: 'approvalRequired', enabled: true })
+    register(game, profile('Pending'), 'pending-hash', 'pending')
+    run({ type: 'start' })
+    run({ type: 'select', questionId: 'text' })
+    open()
+    send('First guess', teamA)
+    send('Updated guess', teamA)
+    const tv = () => project(game, { type: 'display' }, new Set(), 100)
+    expect(tv().responses).toEqual([])
+    expect(tv().phase).toBe('open')
+    send('Second team', teamB)
+    expect(tv().phase).toBe('answer')
+    expect(tv().responses.map((r) => r.value)).toEqual(['Updated guess', 'Second team'])
+    expect(tv().question?.answer).toBe('Max')
+    expect(score(game, 'a')).toBe(0)
+    run({ type: 'judge', teamId: 'a', verdict: 'correct' })
+    expect(score(game, 'a')).toBe(100)
   })
 
   it('supports board grants, automatic judging, overrides, and durable reversals', () => {
@@ -161,8 +213,13 @@ describe('game engine', () => {
     run({ type: 'select', questionId: 'choice' }, teamA)
     open()
     send('Eggnog', teamA)
+    expect(game.phase).toBe('open')
     send('Lemonade', teamB)
-    run({ type: 'answer' })
+    expect(game.phase).toBe('answer')
+    expect(game.timer.deadline).toBeNull()
+    expect(game.used.filter((id) => id === 'choice')).toHaveLength(1)
+    expect(() => send('Eggnog', teamB)).toThrow()
+    expect(() => run({ type: 'answer' })).toThrow()
     expect(score(game, 'a')).toBe(200)
     expect(score(game, 'b')).toBe(0)
     run({ type: 'judge', teamId: 'b', verdict: 'partial', points: 75 })
@@ -173,7 +230,6 @@ describe('game engine', () => {
     expect(score(game, 'b')).toBe(0)
     expect(game.ledger.at(-1)?.reverses).toBe(event.id)
     expect(() => run({ type: 'undo', eventId: event.id })).toThrow()
-    run({ type: 'showAnswers' })
     expect(project(game, { type: 'display' }, new Set(), 100).distribution).toEqual([
       { option: 'Eggnog', count: 1 },
       { option: 'Lemonade', count: 1 },
@@ -199,10 +255,11 @@ describe('game engine', () => {
     send('Charles Dickens', teamA)
     send('Jane Austen', teamB)
     const priorSound = view().sound
-    run({ type: 'close' })
+    expect(game.phase).toBe('answer')
     run({ type: 'judge', teamId: 'a', verdict: 'correct' })
     run({ type: 'judge', teamId: 'b', verdict: 'incorrect' })
-    run({ type: 'answer' })
+    expect(view().answersVisible).toBe(false)
+    expect(view().responses).toEqual([])
     expect(view().sound).toEqual(priorSound)
     expect(view().question?.answer).toBeNull()
     expect(view().teams.every((team) => team.verdict === null)).toBe(true)
@@ -241,7 +298,7 @@ describe('game engine', () => {
     const answer = Number(closest.answer)
     send(String(answer - 1), teamA)
     send(String(answer + 1), teamB)
-    run({ type: 'answer' })
+    expect(game.phase).toBe('answer')
     expect(score(game, 'a')).toBe(closest.points / 2)
     expect(score(game, 'b')).toBe(closest.points / 2)
   })
